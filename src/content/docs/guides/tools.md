@@ -42,19 +42,20 @@ python3 safecxx_migrate.py -p build
 ```
 
 ```text
-  1. parameters to borrows, pass 1: 575 fixes applied
-  1. parameters to borrows, pass 2: 163 fixes applied
-  ...
-  2. mark functions safe: 991 fixes applied
-  3. compiler fix-its, pass 1: 258 fixes applied
-  3. compiler fix-its, pass 2: 122 fixes applied
-  ...
+  1. parameters to borrows, pass 1: 1111 fixes applied (39 files run)
+  1. parameters to borrows, pass 2: 132 fixes applied (38 files run)
+  1. parameters to borrows, pass 3: 5 fixes applied (26 files run)
+  1. parameters to borrows, pass 4: 0 fixes applied (4 files run)
+  2. mark functions safe: 1104 fixes applied (39 files run)
+  3. compiler fix-its, pass 1: 2487 fixes applied (39 files run)
+  3. compiler fix-its, pass 2: 5 fixes applied (36 files run)
+  3. compiler fix-its, pass 3: 0 fixes applied (2 files run)
 
-  2435 fixes applied in all
+  4844 fixes applied in all
 
-  left for a person: 2526 errors in 49 files
-      796  dereferencing a pointer is unsafe in a safe context
-      587  calling '...', which is not '...', is unsafe in a safe context
+  left for a person: 830 errors in 49 files
+      278  dereferencing a pointer is unsafe in a safe context
+      227  calling '...', which is not '...', is unsafe in a safe context
       ...
 ```
 
@@ -67,8 +68,11 @@ a `compile_commands.json`, give the compiler flags after `--`:
 python3 safecxx_migrate.py src/a.cpp -- -std=c++20 -Iinclude
 ```
 
-A pass takes about as long as compiling the project on one core, because the
-files are done in turn so that a shared header is fixed once.
+The files are done in turn, so that a shared header is fixed once, and a
+pass leaves out the files nothing has changed for. `-j 16` runs sixteen
+clang-tidy processes at once and applies their fixes together; it needs the
+Python module `yaml`. On leveldb, 39 files, the run takes 27 seconds with it
+and under four minutes without.
 
 What it leaves is the work that needs judgement: calls to functions that
 aren't safe yet, pointers that own memory, `std` types to replace with std2

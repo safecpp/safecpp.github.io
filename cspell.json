@@ -13,6 +13,7 @@
   "ignoreRegExpList": ["/^\\s*```[\\s\\S]*?^\\s*```/gm", "/`[^`\\n]+`/g", "/\\]\\([^)]*\\)/g"],
   "words": [
     "cppalliance",
+    "leveldb",
     "libsafecxx",
     "Mazakas",
     "Polonius",
