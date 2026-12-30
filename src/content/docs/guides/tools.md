@@ -18,11 +18,12 @@ The `safecxx` module helps move existing code to the dialect:
 
 | Check | What it does |
 |---|---|
-| `safecxx-mark-safe` | Marks functions `safe` when their bodies already pass the checks |
+| `safecxx-mark-safe` | Adds `safe` to functions. It doesn't decide whether a body is safe: compile afterwards, and each error names an operation to rewrite |
 | `safecxx-param-to-borrow` | Rewrites reference and pointer parameters to borrows, and updates their call sites |
+| `safecxx-panicking-call` | Reports std2 calls that can panic and names the form that returns the failure instead. For code that must not stop, such as a server; not meant for all code |
 
 ```sh
-build/bin/clang-tidy -checks='-*,safecxx-*' -fix file.cpp -- -std=c++20
+build/bin/clang-tidy -checks='-*,safecxx-mark-safe,safecxx-param-to-borrow' -fix file.cpp -- -std=c++20
 ```
 
 The compiler's own errors carry fix-its as well: introducing a lifetime

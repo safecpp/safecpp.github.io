@@ -71,3 +71,16 @@ starlight-tabs > [role='tabpanel'][hidden] {
   display: block;
   visibility: hidden;
 }
+
+/* The hero has no picture, so its text takes the whole width: Starlight
+   keeps a column free for one, which squeezes the heading beside the
+   sidebars. */
+@media (min-width: 50rem) {
+  .hero {
+    grid-template-columns: 100%;
+  }
+
+  .hero .copy > h1 {
+    max-width: none;
+  }
+}

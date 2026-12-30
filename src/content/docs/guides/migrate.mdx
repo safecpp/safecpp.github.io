@@ -168,13 +168,14 @@ spelling changes: `const T^` is `&T`, `std2::vector` is `Vec`, `expected` is
 2. **Let clang-tidy do the mechanical part.**
 
    ```sh
-   clang-tidy -checks='-*,safecxx-*' -fix src/*.cpp -- -std=c++20
+   clang-tidy -checks='-*,safecxx-mark-safe,safecxx-param-to-borrow' -fix src/*.cpp -- -std=c++20
    ```
 
    `safecxx-param-to-borrow` rewrites reference and pointer parameters into
-   borrows and updates the call sites, and `safecxx-mark-safe` marks every
-   function `safe` whose body already passes the checks. Run them again after
-   each of the next steps: each change lets more functions qualify.
+   borrows and updates the call sites, and `safecxx-mark-safe` adds `safe` to
+   the functions. It doesn't decide whether a body is safe: the compiler's
+   errors then name what is left to rewrite. Run them again after each of
+   the next steps.
 
 3. **Move the core to safe code, leaves first.**
 
