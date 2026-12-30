@@ -36,7 +36,10 @@ clang++ --version   # says "Safe C++" and the version
 
 The package has no C++ standard library or linker of its own. It uses the
 ones on your system, so install your distribution's GCC and its C++ library
-first, as you would for any Clang. The sanitizer runtimes are not in the
+first, as you would for any Clang. std2 needs a C++ library that has
+`<format>`: GCC 13's or later (Ubuntu 24.04, Fedora 38, Debian 13), or
+libc++. On an older system, `#include <std2.h>` stops with "'format' file
+not found". The sanitizer runtimes are not in the
 package.
 
 **From source.** If there is no package for your platform, or you want the
