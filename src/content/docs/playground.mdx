@@ -1,0 +1,29 @@
+---
+title: Playground
+description: Try Safe C++ in your browser. The compiler's checks run on your own computer.
+tableOfContents: false
+---
+
+import Playground from '../../components/Playground.astro';
+
+Edit the program and the compiler checks it as you type. The parser, the type
+checks and the borrow checker are the real ones, built for WebAssembly, so the
+errors are what `clang++` prints.
+
+<Playground />
+
+## What it does and doesn't do
+
+- **It checks programs; it doesn't run them.** The code generator isn't
+  included, so there is no program to run and no output from it. To build
+  and run one, [install the compiler](/guides/install/).
+- **Your code stays on your computer.** There is no server. The first visit
+  downloads about 7 MB. A copied link holds the whole program in the part of
+  the address after `#`, which browsers don't send.
+- **All of std2 and the C++ standard library can be included.** The standard
+  library is LLVM's libc++, so a program that uses its internals may behave
+  differently with another one. The [licences](/playground/LICENSES.txt) of
+  everything the page downloads are listed separately.
+
+Press `Ctrl`+`Enter` (`Cmd`+`Enter` on a Mac) to check at once. To leave the
+editor with the keyboard, press `Escape` and then `Tab`.

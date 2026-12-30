@@ -1,0 +1,73 @@
+/* Accent colours: a deep blue in light mode, a lighter one in dark mode. */
+:root {
+  --sl-color-accent-low: #1b2a4e;
+  --sl-color-accent: #5b8def;
+  --sl-color-accent-high: #c9d8fb;
+}
+
+:root[data-theme='light'] {
+  --sl-color-accent-low: #dce6fd;
+  --sl-color-accent: #2f5fd0;
+  --sl-color-accent-high: #16306b;
+}
+
+/* Text the fork added to the proposal, in the specification page. */
+.spec-add {
+  border-inline-start: 4px solid var(--sl-color-green);
+  background: var(--sl-color-green-low);
+  padding: 0.25rem 1rem 0.75rem;
+  margin-block: 1rem;
+  border-radius: 0 0.5rem 0.5rem 0;
+}
+
+.spec-add::before {
+  content: 'Fork addition';
+  display: block;
+  font-size: var(--sl-text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--sl-color-green-high);
+  margin-block: 0.5rem 0.25rem;
+}
+
+/* The list of a page's headings, on the right of wide screens, is narrower
+   than Starlight makes it, and the text has the room instead. */
+@media (min-width: 72rem) {
+  :root {
+    --toc-width: 14rem;
+    --sl-content-width: 52rem;
+  }
+
+  .right-sidebar-container {
+    width: var(--toc-width);
+  }
+
+  /* The list itself: Starlight gives it the width of the left sidebar. */
+  .right-sidebar-panel .sl-container {
+    width: calc(var(--toc-width) - 2 * var(--sl-sidebar-pad-x));
+  }
+
+  [data-has-sidebar][data-has-toc] .main-pane {
+    --sl-content-margin-inline: auto;
+
+    width: calc(100% - var(--toc-width));
+  }
+}
+
+/* The panels of a set of tabs lie on top of one another, so the set is as
+   tall as its tallest panel and the page below it stays where it is when
+   another tab is chosen. A panel that is not chosen is invisible, not absent. */
+starlight-tabs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+starlight-tabs > [role='tabpanel'] {
+  grid-area: 2 / 1;
+}
+
+starlight-tabs > [role='tabpanel'][hidden] {
+  display: block;
+  visibility: hidden;
+}

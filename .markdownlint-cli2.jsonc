@@ -1,0 +1,30 @@
+// Markdown lint for the site's pages. Those under reference/ and std2/ are copied
+// from the project by sync-docs.py; fix those in the project, not here.
+{
+  "config": {
+    "default": true,
+    // Prose is wrapped by hand; long table rows and URLs are fine.
+    "MD013": false,
+    // Starlight renders the front matter title as the page's h1.
+    "MD041": false,
+    "MD025": { "front_matter_title": "" },
+    // HTML is allowed for the few blocks Markdown can't express.
+    "MD033": false,
+    // A heading may repeat under a different parent heading.
+    "MD024": { "siblings_only": true },
+    "MD046": { "style": "fenced" },
+    // Tables use '|---|' delimiter rows and aren't padded to align.
+    "MD060": false,
+    "MD049": { "style": "underscore" },
+    "MD050": { "style": "asterisk" }
+  },
+  // markdownlint doesn't parse MDX: it misreads code fences inside JSX
+  // components such as <TabItem>, and its --fix then edits the code samples.
+  "globs": ["src/content/docs/**/*.md", "README.md"],
+  "ignores": [
+    "src/content/docs/reference/**",
+    "src/content/docs/std2/**",
+    "node_modules/**",
+    "dist/**"
+  ]
+}

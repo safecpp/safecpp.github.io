@@ -1,0 +1,46 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": {
+    "includes": [
+      "**",
+      "!**/dist",
+      "!public/playground",
+      "!**/.astro",
+      "!**/node_modules",
+      "!**/package-lock.json",
+      "!.claude",
+      "!.mcp.json",
+      "!.vscode",
+      "!.idea",
+      "!**/*.md",
+      "!**/*.mdx"
+    ]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
+  },
+  "javascript": {
+    "formatter": { "quoteStyle": "single", "trailingCommas": "all" }
+  },
+  "css": {
+    "formatter": { "quoteStyle": "single" }
+  },
+  "yaml": {
+    "formatter": { "quoteStyle": "single" }
+  },
+  "linter": { "enabled": true },
+  "overrides": [
+    {
+      "includes": ["**/*.astro"],
+      "linter": {
+        "rules": {
+          "correctness": { "noUnusedImports": "off", "noUnusedVariables": "off" }
+        }
+      }
+    }
+  ]
+}

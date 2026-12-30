@@ -1,0 +1,207 @@
+---
+title: Overview
+description: A memory-safe dialect of C++ with a borrow checker, implemented in Clang.
+hero:
+  title: Memory-safe C++, checked by the compiler
+  tagline: A borrow checker in the style of Rust, in the same files and the same build as the C++ you already have. Move a code base to it one function at a time.
+  actions:
+    - text: Take the tour
+      link: /guides/tour/
+      icon: right-arrow
+    - text: Try it in your browser
+      link: /playground/
+      variant: secondary
+    - text: Build it
+      link: /guides/install/
+      variant: minimal
+---
+
+import { Aside, Card, CardGrid, Tabs, TabItem } from '@astrojs/starlight/components';
+
+<Aside type="caution" title="Experimental: not for production">
+Use it to experiment and to prepare code for Rust, not to build what you
+ship. See [Status](/status/).
+</Aside>
+
+## What it looks like
+
+A file opts in with `#feature on safety`. Functions marked `safe` can't do
+anything that could break memory safety, and the compiler checks every borrow.
+
+```cpp title="hello.cpp"
+#feature on safety
+#include <std2.h>
+
+int main() safe {
+  std2::vector<std2::string> names { };
+  mut names.push_back(std2::string("Ada"));
+  mut names.push_back(std2::string("Grace"));
+
+  for (const std2::string^ name : names)
+    std2::println(name.str());
+
+  std2::string first = cpy names[0];   // an explicit copy
+  std2::string moved = rel first;      // first is gone from here on
+  std2::println(moved.str());
+}
+```
+
+The bug that leaves a dangling reference in C++ doesn't compile:
+
+```cpp
+const int^ first = v.front();   // borrows from v
+mut v.push_back(2);             // may reallocate
+std2::println(*first);
+```
+
+```text frame="terminal"
+error: cannot mutably borrow 'v' while it is borrowed
+    9 |   mut v.push_back(2);
+      |   ^
+note: shared borrow of 'v' created here
+    8 |   const int^ first = v.front();
+      |                      ^
+note: borrow later used here, through 'first'
+   10 |   std2::println(*first);
+      |                 ^
+```
+
+## Bugs it refuses
+
+The errors are the compiler's own output. The other tab shows one fix.
+
+### Use after move
+
+<Tabs>
+<TabItem label="Refused">
+```cpp
+std2::string s("hello");
+std2::string t = rel s;
+std2::println(s.str());
+```
+```text frame="terminal"
+error: cannot use 's' of type 'std2::string' after it was relocated
+    6 |   std2::println(s.str());
+      |                 ^
+note: 's' relocated here
+    5 |   std2::string t = rel s;
+      |                    ^
+```
+</TabItem>
+<TabItem label="Accepted">
+```cpp
+std2::string s("hello");
+std2::string t = rel s;
+std2::println(t.str());    // use the new owner
+```
+</TabItem>
+</Tabs>
+
+### Changing a container while iterating it
+
+<Tabs>
+<TabItem label="Refused">
+```cpp
+void f(std2::vector<int>^ v) safe {
+  for (const int^ x : *v)
+    mut v->push_back(*x);
+}
+```
+```text frame="terminal"
+error: cannot mutably borrow '*v' while it is borrowed
+    5 |     mut v->push_back(*x);
+      |     ^
+note: shared borrow of '*v' created here
+    4 |   for (const int^ x : *v)
+      |                     ^
+```
+</TabItem>
+<TabItem label="Accepted">
+```cpp
+void f(std2::vector<int>^ v) safe {
+  std2::vector<int> extra{};
+  for (const int^ x : *v)
+    mut extra.push_back(*x);
+  for (int x : extra)
+    mut v->push_back(x);
+}
+```
+</TabItem>
+</Tabs>
+
+### Sharing a non-thread-safe counter across threads
+
+<Tabs>
+<TabItem label="Refused">
+```cpp
+void worker(std2::rc<int> p) safe { std2::println(*p); }
+
+void race() safe {
+  std2::rc<int> shared{1};
+  std2::thread t(worker, cpy shared);
+  t rel.join();
+}
+```
+```text frame="terminal"
+error: no matching constructor for initialization of 'std2::thread'
+    6 |   std2::thread t(worker, cpy shared);
+      |                ^
+note: because 'std2::rc<int>~is_send' evaluated to false
+```
+</TabItem>
+<TabItem label="Accepted">
+```cpp
+void worker(std2::arc<int> p) safe { std2::println(*p); }
+
+void race() safe {
+  std2::arc<int> shared{1};  // atomically counted: safe to send
+  std2::thread t(worker, cpy shared);
+  t rel.join();
+}
+```
+</TabItem>
+</Tabs>
+
+See the [evidence](/evidence/) for what the compiler is tested against.
+
+## Why a dialect of C++
+
+<CardGrid>
+  <Card title="One function at a time" icon="puzzle">
+    Safe and ordinary C++ call each other directly, in the same file. Code
+    that doesn't opt in compiles as before.
+  </Card>
+  <Card title="Checked, not advised" icon="approve-check">
+    The compiler checks every borrow, move and initialization, as Rust does.
+    Anything it can't check needs an `unsafe { }` block.
+  </Card>
+  <Card title="Familiar tools" icon="seti:cpp">
+    clangd shows borrow errors as you type, clang-tidy helps convert existing
+    code, and clang-format knows the syntax.
+  </Card>
+  <Card title="A path to Rust" icon="rocket">
+    Safe C++ already follows Rust's ownership rules, so porting it changes
+    the spelling, not the design. See [From C++ to Rust](/guides/migrate/).
+  </Card>
+</CardGrid>
+
+## The language at a glance
+
+| Piece | Spelling |
+|---|---|
+| Safe functions and unsafe blocks | `void f() safe`, `unsafe { ... }` |
+| Borrows, checked by the compiler | `T^` (mutable), `const T^` (shared), `^x`, `^const x` |
+| Lifetime parameters | `auto f/(a)(const T^/a x) -> const T^/a` |
+| Explicit mutation, copy and move | `mut x.f()`, `cpy x`, `rel x` (a destructive move) |
+| Sum types and pattern matching | `choice`, `match`, `return? e` |
+| Interfaces (Rust's traits) | `interface`, `impl`, with `send` and `sync` for threads |
+| Tuples, arrays and slices | `(T, U)`, `[T; N]`, `[T; dyn]` |
+| A safe standard library | [`std2`](/std2/): `vector`, `string`, `map`, `box`, `arc`, `mutex`, ... |
+
+## Credits
+
+The design is the Safe C++ proposal (P3390) by Sean Baxter and Christian
+Mazakas, first implemented in the Circle compiler; the original std2 library
+is theirs too ([cppalliance/safe-cpp](https://github.com/cppalliance/safe-cpp),
+Boost Software License 1.0). Clang and LLVM are under the Apache License 2.0
+with LLVM exceptions, and this fork's changes are under the same licence.

@@ -1,0 +1,267 @@
+---
+title: From C++ to Rust
+description: Taking a C++ program to Safe C++ and then on to Rust, one function at a time.
+---
+
+import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+
+Rewriting C++ in Rust in one go changes the language and the design at the
+same time, and nothing builds until it is finished. Safe C++ splits the work:
+
+1. **Change the design, in C++.** Function by function, the code takes on
+   Rust's ownership rules. The compiler checks each step, and the program
+   keeps building.
+2. **Change the language.** Safe C++ already has the shape Rust needs, so
+   each function is translated line by line, following the
+   [mapping to Rust](/reference/rust-mapping/), while the rest stays in C++.
+
+<Aside type="caution">
+The compiler is experimental software (see [Status](/status/)). Keep shipping what
+your normal compiler builds.
+</Aside>
+
+## One function, three times
+
+One function returns a reference into its argument; the other reports an
+error.
+
+<Tabs>
+<TabItem label="C++">
+```cpp
+#include <iostream>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+struct parse_error : std::runtime_error {
+  using std::runtime_error::runtime_error;
+};
+
+// The longest word, as a reference into the list.
+const std::string& longest(const std::vector<std::string>& words) {
+  const std::string* best = &words[0];
+  for (const std::string& w : words)
+    if (w.size() > best->size())
+      best = &w;
+  return *best;
+}
+
+int parse_count(const std::string& text) {
+  try {
+    return std::stoi(text);
+  } catch (const std::exception&) {
+    throw parse_error("not a number");
+  }
+}
+
+int main() {
+  std::vector<std::string> words{"borrow", "checker", "C++"};
+  std::cout << longest(words) << '\n';
+  try {
+    std::cout << "count " << parse_count("42") << '\n';
+  } catch (const parse_error& e) {
+    std::cout << e.what() << '\n';
+  }
+}
+```
+</TabItem>
+<TabItem label="Safe C++">
+```cpp
+#feature on safety
+#include <std2.h>
+
+struct parse_error {
+  std2::string message;
+};
+
+// The longest word, borrowed from the list.
+const std2::string^ longest(const std2::vector<std2::string>^ words) safe {
+  const std2::string^ best = (*words)[0];
+  for (const std2::string^ w : *words)
+    if (w.size() > best.size())
+      best = w;
+  return best;
+}
+
+std2::expected<int, parse_error> parse_count(std2::str text) safe {
+  match (std2::parse<int>(text)) {
+    .ok(n)  => return .ok(n);
+    .err(e) => return .err(parse_error{ std2::string("not a number") });
+  };
+}
+
+int main() safe {
+  std2::vector<std2::string> words{
+    std2::string("borrow"), std2::string("checker"), std2::string("C++")};
+  std2::println("{}", longest(words));
+  match (parse_count("42")) {
+    .ok(n)  => std2::println("count {}", n);
+    .err(e) => std2::println("{}", e.message);
+  };
+}
+```
+</TabItem>
+<TabItem label="Rust">
+```rust
+struct ParseError {
+    message: String,
+}
+
+// The longest word, borrowed from the list.
+fn longest(words: &Vec<String>) -> &String {
+    let mut best = &words[0];
+    for w in words {
+        if w.len() > best.len() {
+            best = w;
+        }
+    }
+    best
+}
+
+fn parse_count(text: &str) -> Result<i32, ParseError> {
+    match text.parse::<i32>() {
+        Ok(n) => Ok(n),
+        Err(_) => Err(ParseError { message: String::from("not a number") }),
+    }
+}
+
+fn main() {
+    let words = vec![String::from("borrow"), String::from("checker"), String::from("C++")];
+    println!("{}", longest(&words));
+    match parse_count("42") {
+        Ok(n) => println!("count {}", n),
+        Err(e) => println!("{}", e.message),
+    }
+}
+```
+</TabItem>
+</Tabs>
+
+The first step is the hard one. The reference becomes a borrow the compiler
+tracks, and the exception becomes a returned `expected`. After that only the
+spelling changes: `const T^` is `&T`, `std2::vector` is `Vec`, `expected` is
+`Result`.
+
+## Before you start
+
+- **Have tests.** They tell you that a step kept the program's behaviour. If
+  there are few, the adapter kit (step 5) can record real calls to replay.
+- **[Install the compiler](/guides/install/)** and point
+  [clangd](/guides/tools/) at it, to see borrow errors as you edit.
+- **Pick a core.** A library or module with a clear interface ports best.
+  Code that talks to the operating system, to C libraries or to other C++
+  libraries stays behind an `unsafe` boundary until the end.
+
+## The steps
+
+<Steps>
+
+1. **Turn the feature on.**
+
+   Add `#feature on safety` at the top of each file. Nothing is checked yet,
+   because nothing is `safe`, but a few C++ constructs change meaning under
+   the feature (for example, calls no longer bind mutable references
+   implicitly) and need small fixes. The compiler's fix-its supply most of
+   them, such as adding `mut` where a call mutates. Rebuild and run the
+   tests: the program should behave exactly as before.
+
+2. **Let clang-tidy do the mechanical part.**
+
+   ```sh
+   clang-tidy -checks='-*,safecxx-*' -fix src/*.cpp -- -std=c++20
+   ```
+
+   `safecxx-param-to-borrow` rewrites reference and pointer parameters into
+   borrows and updates the call sites, and `safecxx-mark-safe` marks every
+   function `safe` whose body already passes the checks. Run them again after
+   each of the next steps: each change lets more functions qualify.
+
+3. **Move the core to safe code, leaves first.**
+
+   Start with the functions that call nothing else of yours, mark them
+   `safe`, and fix what the compiler reports. Then move up the call graph.
+   The usual changes:
+
+   | C++ | Safe C++ |
+   |---|---|
+   | `T&`, `const T&`, `T*` parameters | `T^`, `const T^` |
+   | `std::vector`, `std::string`, `std::map` | `std2::vector`, `std2::string`, `std2::map` |
+   | `std::unique_ptr`, `std::shared_ptr` | `std2::box`, `std2::rc` or `std2::arc` |
+   | `std::move(x)` | `rel x` |
+   | exceptions | `std2::expected` and `return?` |
+   | a class hierarchy or `std::variant` | `choice` and `match`, or interfaces |
+   | a pointer that must stay | an `unsafe { }` block with a comment saying why it is sound |
+
+   The [examples](/guides/examples/) show the std2 equivalent of each part of
+   the standard library. A borrow error points at a real aliasing problem:
+   restructure the code rather than reaching for `unsafe`.
+
+   Keep the core's interface callable from the rest of the program: ordinary
+   C++ calls `safe` functions directly, so the callers don't change.
+
+4. **Make the safe code portable.**
+
+   Build with `-Wsafecxx-rust-portability`. It warns wherever safe code uses
+   a C++ feature that has no direct Rust equivalent, such as base classes,
+   overloaded functions, default arguments, implicit conversions, unions or
+   unconstrained templates, and says what to use instead. Each warning is a
+   place the translation would need a decision rather than a rule; settle it
+   now, in C++, while the tests still run.
+
+5. **Generate the bridge to Rust.**
+
+   ```sh
+   clang++ -std=c++20 -fsyntax-only -Xclang -fsafecxx-port-report=report.json core.cpp
+   python3 clang/utils/safecxx-adapter-kit/safecxx_adapter_kit.py \
+       report.json -I core.h -o kit
+   ```
+
+   The compiler writes each safe function's signature in Rust terms, with
+   its lifetimes. The adapter kit turns that into a Cargo crate with one
+   stub per function (each still calling the C++ through a C interface),
+   C++ shims to call into Rust, and a recorder that captures real calls.
+
+6. **Port one function at a time.**
+
+   For each function, write its Rust body in the generated `port.rs`,
+   following the [mapping](/reference/rust-mapping/). Replay the recorded
+   calls against it until the results match the C++. Then switch the C++
+   callers over to the Rust version with the generated forwarder and
+   delete the C++ definition. The program builds and passes its tests after
+   every function.
+
+7. **Remove the bridge.**
+
+   When the whole core is in Rust, the shims and forwarders go, and what is
+   left is an ordinary Rust crate with `#![forbid(unsafe_code)]` in the
+   ported module.
+
+</Steps>
+
+## A worked example: json11
+
+[json11](https://github.com/dropbox/json11), a small JSON library, went
+through every step. Its port is in the project's `apps/json11`, one commit
+per stage:
+
+| Stage | Change |
+|---|---|
+| Steps 1–2 | The library compiles under `#feature on safety`, with its tests passing |
+| Step 3 | Parsing and serialization move to a safe core over std2 types, with the value classes as a `choice`; the public C++ API is unchanged |
+| Steps 5–6 | The safe core is ported to Rust with the adapter kit and checked by replaying calls recorded from the C++ |
+
+## What doesn't port mechanically
+
+Some things still need judgement:
+
+- **Overloading and default arguments.** Rust has neither; each overload
+  becomes a differently named function. The portability warning finds them.
+- **Templates.** A template whose parameters are constrained by interfaces
+  becomes a generic with trait bounds. One that relies on duck typing needs
+  those constraints added first; the portability warning finds them.
+- **Integer semantics.** C++ wraps unsigned arithmetic and promotes narrow
+  integers to `int`; Rust panics on overflow in debug builds. The port report
+  lists each such operation so the Rust code can say `wrapping_add` where the
+  C++ relied on wrapping.
+- **The unsafe boundary.** Code inside `unsafe` blocks, and the C++ around
+  the safe core, stay C++ or need a Rust design of their own.

@@ -1,0 +1,27 @@
+---
+// Shown at the top of every page: the project's experimental status. A page's own
+// `banner` front matter is shown beneath it.
+import Default from '@astrojs/starlight/components/Banner.astro';
+---
+
+<div class="status-banner" data-pagefind-ignore>
+  <strong>Experimental.</strong> Safe C++ for Clang is not for production
+  use. <a href="/status/">What that means</a>
+</div>
+<Default />
+
+<style>
+  .status-banner {
+    padding: 0.5rem var(--sl-nav-pad-x);
+    background-color: var(--sl-color-orange-low);
+    color: var(--sl-color-orange-high);
+    border-bottom: 1px solid var(--sl-color-orange);
+    text-align: center;
+    text-wrap: balance;
+    font-size: var(--sl-text-sm);
+  }
+  .status-banner a {
+    color: inherit;
+    font-weight: 600;
+  }
+</style>

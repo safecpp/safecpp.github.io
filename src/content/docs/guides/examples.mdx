@@ -1,0 +1,2289 @@
+---
+title: Examples
+description: Ordinary C++ programs side by side with their Safe C++ equivalents, covering every part of std2.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+Each example is a small, complete program written twice: once in ordinary
+C++ with the standard library, and once in Safe C++ with std2. Choosing a
+tab switches every example on the page. Where the C++ version has a
+memory-safety hazard, a commented line shows it, and the Safe C++ version
+shows how the dialect refuses it or avoids it.
+
+Every Safe C++ program here compiles and links with the fork as written:
+
+```sh
+clang++ -std=c++20 -pthread example.cpp -o example
+```
+
+The [tour](/guides/tour/) explains the language one piece at a time, and the
+[std2 pages](/std2/) explain each function of the library.
+
+## A first program
+
+A list of names, a function that reads it, and some output. The Safe C++
+version differs in four places: the file opts in with `#feature on safety`,
+the reference parameter is a shared borrow `const T^`, the call that changes
+the vector is marked `mut`, and strings are made explicitly because making
+one allocates.
+
+<Tabs>
+<TabItem label="C++">
+```cpp
+#include <iostream>
+#include <string>
+#include <vector>
+
+int total_length(const std::vector<std::string>& names) {
+  int total = 0;
+  for (const std::string& name : names)
+    total += name.size();
+  return total;
+}
+
+int main() {
+  std::vector<std::string> names{"Ada", "Grace", "Barbara"};
+  names.push_back("Margaret");
+  std::cout << "Hello, " << names[0] << '\n';
+  std::cout << names.size() << " names, " << total_length(names) << " letters\n";
+}
+```
+</TabItem>
+<TabItem label="Safe C++">
+```cpp
+#feature on safety
+#include <std2.h>
+
+int total_length(const std2::vector<std2::string>^ names) safe {
+  int total = 0;
+  for (const std2::string^ name : *names)
+    total += name.size();
+  return total;
+}
+
+int main() safe {
+  std2::vector<std2::string> names{
+    std2::string("Ada"), std2::string("Grace"), std2::string("Barbara")};
+  mut names.push_back(std2::string("Margaret"));
+  std2::println("Hello, {}", names[0]);
+  std2::println("{} names, {} letters", names.size(), total_length(names));
+}
+```
+</TabItem>
+</Tabs>
+
+## Text, values and errors
+
+### `string`, `str`, `string_constant` and the `s2` literal
+
+A view of a string borrows the string, so a view that would outlive its text is a compile error rather than a dangling pointer. A string literal is a `string_constant`, text that lives for the whole program and is checked to be well-formed UTF-8, and making a `string` from text is explicit because it allocates.
+
+<Tabs>
+<TabItem label="C++">
+```cpp
+#include <iostream>
+#include <string>
+#include <string_view>
+
+using namespace std::string_literals;
+
+std::string_view first_word(std::string_view text) {
+  return text.substr(0, text.find(' '));
+}
+
+struct label { const char* text; };
+
+int main() {
+  std::string owned = "hello world";
+  owned += "!";
+  std::string_view word = first_word(owned);
+  std::cout << word << ' ' << owned.size() << '\n';
+  std::string copy = "copied"s;
+  label l{"static text"};
+  std::cout << copy << ' ' << l.text << '\n';
+  // std::string_view gone = first_word(std::string("temp text"));  // dangles
+}
+```
+</TabItem>
+<TabItem label="Safe C++">
+```cpp
+#feature on safety
+#include <std2.h>
+
+using namespace std2::literals::string_literals;
+
+// The result borrows the same text as `text`.
+std2::str first_word(std2::str text) safe {
+  return text.substr(0, text.find(' '));
+}
+
+// A literal is a string_constant: text that lives for the whole program.
+struct label { std2::string_constant<char> text; };
+
+int main() safe {
+  std2::string owned("hello world");   // explicit: it allocates
+  mut owned.append("!");
+  std2::str word = first_word(owned.str());
+  std2::println("{} {}", word, owned.size());
+  std2::string copy = "copied"s2;
+  label l { "static text" };
+  std2::println("{} {}", copy, std2::str(l.text));
+  // std2::str gone = first_word(std2::string("temp text").str());  // error: dropped while borrowed
+  // std2::str bad = "\xff";  // error: not well-formed UTF-8
+}
+```
+</TabItem>
+</Tabs>
+
+### `lines`, `split` and `chars`
+
+The program splits text into lines and fields, and counts the characters of a word. In Safe C++ each piece is a view that borrows the original text, and `chars` decodes UTF-8 into Unicode characters, which `std` has no way to do.
+
+<Tabs>
+<TabItem label="C++">
+```cpp
+#include <algorithm>
+#include <iostream>
+#include <ranges>
+#include <string_view>
+
+int main() {
+  std::string_view text = "name,age\nAda,36\nAlan,41\n";
+  for (auto line : text | std::views::split('\n')) {
+    if (line.empty()) continue;
+    for (auto field : line | std::views::split(','))
+      std::cout << '[' << std::string_view(field.begin(), field.end()) << ']';
+    std::cout << '\n';
+  }
+  std::string_view word = "naïve";
+  // size() counts bytes; std has no UTF-8 decoding, so count lead bytes.
+  auto n = std::ranges::count_if(word, [](unsigned char c) { return (c & 0xC0) != 0x80; });
+  std::cout << word.size() << " bytes, " << n << " characters\n";
+}
+```
+</TabItem>
+<TabItem label="Safe C++">
+```cpp
+#feature on safety
+#include <std2.h>
+
+int main() safe {
+  std2::str text = "name,age\nAda,36\nAlan,41\n";
+  for (std2::str line : text.lines()) {
+    for (std2::str field : line.split(","))
+      std2::print("[{}]", field);
+    std2::println("");
+  }
+  std2::str word = "naïve";
+  // size() counts bytes; chars() decodes UTF-8 into char32_t.
+  std::size_t n = 0;
+  for (char32_t c : word.chars())
+    ++n;
+  std2::println("{} bytes, {} characters", word.size(), n);
+}
+```
+</TabItem>
+</Tabs>
+
+### `parse` and `to_string`
+
+The program adds up the numbers in a list and reports the pieces that are not numbers. `std2::parse` reads the whole text and returns an `expected` that says why it failed: empty text, a character that doesn't belong, or a number out of range. It never throws, and never stops part-way through the text as `std::stoi` does.
+
+<Tabs>
+<TabItem label="C++">
+```cpp
+#include <charconv>
+#include <iostream>
+#include <ranges>
+#include <string>
+#include <string_view>
+
+// Null if `s` is a whole int, which is stored in n; otherwise the problem.
+const char* parse_int(std::string_view s, int& n) {
+  if (s.empty()) return "no digits to parse";
+  auto [end, ec] = std::from_chars(s.data(), s.data() + s.size(), n);
+  if (ec == std::errc::result_out_of_range) return "number out of range";
+  if (ec != std::errc() || end != s.data() + s.size()) return "invalid character in number";
+  return nullptr;
+}
+
+int main() {
+  std::string_view text = "42,-7,12x,,99999999999";
+  int total = 0;
+  for (auto r : text | std::views::split(',')) {
+    std::string_view piece(r.begin(), r.end());
+    int n;
+    // std::stoi(std::string(piece)) throws on "" and reads "12x" as 12.
+    if (const char* problem = parse_int(piece, n)) std::cout << "'" << piece << "': " << problem << '\n';
+    else total += n;
+  }
+  std::string digits = std::to_string(total);
+  std::cout << "total " << digits << " (" << digits.size() << " digits)\n";
+}
+```
+</TabItem>
+<TabItem label="Safe C++">
+```cpp
+#feature on safety
+#include <std2.h>
+
+int main() safe {
+  std2::str text = "42,-7,12x,,99999999999";
+  int total = 0;
+  for (std2::str piece : text.split(",")) {
+    // parse reads the whole piece and returns expected<int, parse_error>.
+    match (std2::parse<int>(piece)) -> void {
+      .ok(n) => total += n;
+      .err(e) => std2::println("'{}': {}", piece, e);
+    };
+  }
+  std2::string digits = std2::to_string(total);
+  std2::println("total {} ({} digits)", digits, digits.size());
+}
+```
+</TabItem>
+</Tabs>
+
+### `format`, `print` and `println`
+
+`std2::format` uses the same format strings as `std::format`, and `print` and `println` take them directly. The format string is checked against the arguments when the program is compiled, so a call with too few arguments or the wrong kind of specification is a compile error, never a fault at run time as with `printf`.
+
+<Tabs>
+<TabItem label="C++">
+```cpp
+#include <cstdio>
+#include <format>
+#include <iostream>
+#include <string>
+
+int main() {
+  std::string name = "Ada";
+  int count = 3;
+  double price = 2.5;
+  std::string line = std::format("{} bought {} at {:.2f}", name, count, price);
+  std::cout << line << '\n';
+  std::cout << std::format("[{:>8}] [{:<6}] [{:#x}]\n", name, count, 255);
+  // std::printf("%s\n", count);  // compiles; undefined behaviour at run time
+}
+```
+</TabItem>
+<TabItem label="Safe C++">
+```cpp
+#feature on safety
+#include <std2.h>
+
+int main() safe {
+  std2::string name("Ada");
+  int count = 3;
+  double price = 2.5;
+  std2::string line = std2::format("{} bought {} at {:.2f}", name, count, price);
+  std2::println(line.str());
+  std2::print("[{:>8}] [{:<6}] ", name, count);
+  std2::println("[{:#x}]", 255);
+  // std2::println("{} {}", name);  // error at compile time: too few arguments
+}
+```
+</TabItem>
+</Tabs>
+
+### `optional`: `match`, `map`, `and_then`, `unwrap_or` and `or_panic`
+
+A lookup that may find nothing returns an `optional`. In Safe C++ an `optional` is a choice of `.some(value)` or `.none`, and there is no way to read a value that isn't there: `match` names both cases, `unwrap_or` gives a fallback, and `or_panic` stops the program instead of reading garbage.
+
+<Tabs>
+<TabItem label="C++">
+```cpp
+#include <iostream>
+#include <optional>
+#include <string_view>
+
+std::optional<int> find_age(std::string_view name) {
+  if (name == "Ada") return 36;
+  return std::nullopt;
+}
+
+int main() {
+  std::optional<int> ada = find_age("Ada");
+  if (ada) std::cout << "Ada is " << *ada << '\n';
+  else std::cout << "no Ada\n";
+  int next = ada.value() + 1;                         // throws if empty
+  int half = ada && *ada % 2 == 0 ? *ada / 2 : -1;
+  int bob = find_age("Bob").value_or(0);
+  std::cout << next << ' ' << half << ' ' << bob << '\n';
+  // int oops = *find_age("Bob");  // undefined behaviour: there is no value
+}
+```
+</TabItem>
+<TabItem label="Safe C++">
+```cpp
+#feature on safety
+#include <std2.h>
+
+std2::optional<int> find_age(std2::str name) safe {
+  if (name == "Ada") return .some(36);
+  return .none;
+}
+
+std2::optional<int> halve(int n) safe {
+  if (n % 2 != 0) return .none;
+  return .some(n / 2);
+}
+
+int main() safe {
+  match (find_age("Ada")) {
+    .some(age) => std2::println("Ada is {}", age);
+    .none => std2::println("no Ada");
+  };
+  int next = find_age("Ada").map([](int a) safe { return a + 1; }).or_panic();
+  int half = find_age("Ada").and_then(halve).unwrap_or(-1);
+  int bob = find_age("Bob").unwrap_or(0);
+  std2::println("{} {} {}", next, half, bob);
+  // find_age("Bob").or_panic() panics: an empty optional is never read
+}
+```
+</TabItem>
+</Tabs>
+
+### `expected`, `return?` and `err_or_panic`
+
+Safe C++ has no exceptions. A function that can fail returns an `expected`, holding `.ok(value)` or `.err(error)`, and `return? e` takes the value or returns the error to the caller, as `?` does in Rust. The caller sees the failure in the function's type and must deal with it.
+
+<Tabs>
+<TabItem label="C++">
+```cpp
+#include <iostream>
+#include <ranges>
+#include <stdexcept>
+#include <string>
+#include <string_view>
+
+// Throws std::invalid_argument if a piece is not a number.
+int sum(std::string_view csv) {
+  int total = 0;
+  for (auto r : csv | std::views::split(','))
+    total += std::stoi(std::string(r.begin(), r.end()));
+  return total;
+}
+
+int main() {
+  std::cout << sum("1,2,3") << '\n';
+  try {
+    sum("1,x,3");
+  } catch (const std::invalid_argument&) {
+    std::cout << "error: invalid character in number\n";
+  }
+}
+```
+</TabItem>
+<TabItem label="Safe C++">
+```cpp
+#feature on safety
+#include <std2.h>
+
+// The first piece that is not a number ends the sum with its error.
+std2::expected<int, std2::parse_error> sum(std2::str csv) safe {
+  int total = 0;
+  for (std2::str piece : csv.split(","))
+    total += return? std2::parse<int>(piece);
+  return .ok(total);
+}
+
+int main() safe {
+  std2::println("{}", sum("1,2,3").or_panic());
+  std2::parse_error e = sum("1,x,3").err_or_panic();
+  std2::println("error: {}", e);
+  match (sum("4,,5")) {
+    .ok(n) => std2::println("{}", n);
+    .err(e) => std2::println("error: {}", e);
+  };
+}
+```
+</TabItem>
+</Tabs>
+
+### `panic`, `source_location` and `no_runtime_check`
+
+Where C++ has undefined behaviour, such as an index past the end, Safe C++ panics: it prints where the problem happened and aborts, without unwinding. `std2::panic` does the same for a check of your own, and a `source_location` default argument makes it report the caller's line. Where a loop has already checked the index, `v[i; unsafe]` skips the bounds check; it is an unsafe operation, so it needs an `unsafe` block. The compiler flag `-fsafecxx-no-panic` removes the checks the compiler inserts itself, for array bounds and division by zero, but not those in the library.
+
+<Tabs>
+<TabItem label="C++">
+```cpp
+#include <cstdlib>
+#include <iostream>
+#include <source_location>
+#include <vector>
+
+int must_be_positive(int n, std::source_location loc = std::source_location::current()) {
+  if (n <= 0) {
+    std::cerr << loc.file_name() << ':' << loc.line() << ": not positive\n";
+    std::abort();
+  }
+  return n;
+}
+
+int main() {
+  std::vector<int> v{10, 20, 30};
+  int sum = 0;
+  for (std::size_t i = 0; i < v.size(); ++i)
+    sum += v[i];
+  std::cout << must_be_positive(sum) << '\n';
+  // std::cout << v[3];  // reads past the end: undefined behaviour
+}
+```
+</TabItem>
+<TabItem label="Safe C++">
+```cpp
+#feature on safety
+#include <std2.h>
+
+// A panic reports the caller's file and line, then aborts.
+int must_be_positive(int n, std2::source_location loc = std2::source_location::current()) safe {
+  if (n <= 0) std2::panic("not positive", loc);
+  return n;
+}
+
+int main() safe {
+  std2::vector<int> v { 10, 20, 30 };
+  int sum = 0;
+  for (std::size_t i = 0; i < v.size(); ++i)
+    unsafe { sum += v[i; unsafe]; }   // no_runtime_check: i < size() already
+  std2::println(must_be_positive(sum));
+  // std2::println(v[3]);  // panics: "vector subscript is out-of-bounds"
+}
+```
+</TabItem>
+</Tabs>
+
+## Containers and iteration
+
+### `vector`: adding, removing and indexing
+
+The program builds a vector, inserts into it and removes from it. In Safe C++, `remove` returns the element it takes out, `pop_back` returns an `optional` rather than leaving you to read `back()` first, and an index out of bounds panics instead of writing past the buffer.
+
+<Tabs>
+<TabItem label="C++">
+```cpp
+#include <cstdio>
+#include <vector>
+
+int main() {
+  std::vector<int> v{10, 20, 30};
+  v.push_back(40);
+  v.insert(v.begin() + 1, 15);
+  int removed = v[2];
+  v.erase(v.begin() + 2);
+  int last = v.back();
+  v.pop_back();
+  std::printf("removed %d, popped %d\n", removed, last);
+  for (int x : v) std::printf("%d\n", x);
+  // v[10] = 0;   // out of bounds: undefined behaviour, no error
+}
+```
+</TabItem>
+<TabItem label="Safe C++">
+```cpp
+#feature on safety
+#include <std2.h>
+
+int main() safe {
+  std2::vector<int> v{10, 20, 30};
+  mut v.push_back(40);
+  mut v.insert(1, 15);
+  int removed = mut v.remove(2);
+  int last = (mut v.pop_back()).or_panic();
+  std2::println("removed {}, popped {}", removed, last);
+  for (int x : v) std2::println(x);
+  // mut v[10] = 0;   // out of bounds: panics with a message
+}
+```
+</TabItem>
+</Tabs>
+
+### `initializer_list` and move-only elements
+
+A braced list builds a vector and is passed to a function. A `std::initializer_list` holds `const` elements, so it can't fill a vector of `unique_ptr`. A `std2::initializer_list` owns its elements, so a braced list of `box` values moves straight into the vector.
+
+<Tabs>
+<TabItem label="C++">
+```cpp
+#include <cstdio>
+#include <initializer_list>
+#include <memory>
+#include <vector>
+
+int total(std::initializer_list<int> list) {
+  int sum = 0;
+  for (int x : list) sum += x;
+  return sum;
+}
+
+int main() {
+  std::vector<std::unique_ptr<int>> boxes;
+  boxes.push_back(std::make_unique<int>(1));
+  boxes.push_back(std::make_unique<int>(2));
+  // std::vector<std::unique_ptr<int>> v{std::make_unique<int>(1)};   // error: list elements are const and can't be moved
+  std::printf("%zu %d\n", boxes.size(), total({1, 2, 3}));
+}
+```
+</TabItem>
+<TabItem label="Safe C++">
+```cpp
+#feature on safety
+#include <std2.h>
+
+int total(std2::initializer_list<int> list) safe {
+  int sum = 0;
+  for (const int^ x : list.slice()) sum += *x;
+  return sum;
+}
+
+int main() safe {
+  std2::vector<std2::box<int>> boxes{std2::box<int>(1), std2::box<int>(2)};
+  std2::println("{} {}", boxes.size(), total({1, 2, 3}));
+}
+```
+</TabItem>
+</Tabs>
+
+### Slices: `[T; dyn]` and `subslice`
+
+A function takes a run of integers, and the program changes the middle three elements of a vector through a slice of them. Where C++ uses `std::span`, Safe C++ uses the slice type `[int; dyn]` behind a borrow. The slice keeps the vector borrowed, so the vector can't grow while the slice is in use.
+
+<Tabs>
+<TabItem label="C++">
+```cpp
+#include <cstdio>
+#include <span>
+#include <vector>
+
+int sum(std::span<const int> s) {
+  int total = 0;
+  for (int x : s) total += x;
+  return total;
+}
+
+int main() {
+  std::vector<int> v{1, 2, 3, 4, 5};
+  std::span<int> middle = std::span(v).subspan(1, 3);
+  for (int& x : middle) x *= 10;
+  // v.push_back(6); std::printf("%d\n", middle[0]);   // the span may now dangle
+  std::printf("%d %zu\n", sum(v), middle.size());
+}
+```
+</TabItem>
+<TabItem label="Safe C++">
+```cpp
+#feature on safety
+#include <std2.h>
+
+int sum(const [int; dyn]^ s) safe {
+  int total = 0;
+  for (const int^ x : s) total += *x;
+  return total;
+}
+
+int main() safe {
+  std2::vector<int> v{1, 2, 3, 4, 5};
+  [int; dyn]^ middle = std2::subslice(mut v.slice(), 1, 4);
+  std::size_t n = (*middle)~length;
+  for (int^ x : middle) *x *= 10;
+  // mut v.push_back(6); std2::println(middle[0]);   // error: v is still borrowed by middle
+  std2::println("{} {}", sum(v.slice()), n);
+}
+```
+</TabItem>
+</Tabs>
+
+### Sorting and searching: `sort`, `stable_sort`, `find`, `binary_search` and others
+
+The program finds the largest element, sorts, searches, and then reorders the vector. The std2 algorithms take a slice instead of a pair of iterators, so a range can't run past the end of its container or mix two containers. `find` and `max_element` return an `optional` position rather than an end iterator.
+
+<Tabs>
+<TabItem label="C++">
+```cpp
+#include <algorithm>
+#include <cstdio>
+#include <vector>
+
+int main() {
+  std::vector<int> v{5, 3, 8, 1, 9, 2};
+  std::printf("max at %td\n", std::max_element(v.begin(), v.end()) - v.begin());
+  std::sort(v.begin(), v.end());
+  bool has8 = std::binary_search(v.begin(), v.end(), 8);
+  auto pos = std::lower_bound(v.begin(), v.end(), 4) - v.begin();
+  std::printf("has 8: %d, 4 goes at %td\n", has8, pos);
+  auto it = std::find(v.begin(), v.end(), 7);
+  if (it != v.end()) std::printf("7 at %td\n", it - v.begin());
+  std::stable_sort(v.begin(), v.end(), [](int a, int b) { return a % 3 < b % 3; });
+  std::reverse(v.begin(), v.end());
+  std::rotate(v.begin(), v.begin() + 2, v.end());
+  for (int x : v) std::printf("%d ", x);
+  std::printf("\n");
+  // std::sort(v.begin(), v.begin() + 10);   // past the end: undefined behaviour
+}
+```
+</TabItem>
+<TabItem label="Safe C++">
+```cpp
+#feature on safety
+#include <std2.h>
+
+int main() safe {
+  std2::vector<int> v{5, 3, 8, 1, 9, 2};
+  std2::println("max at {}", std2::max_element(v.slice()).or_panic());
+  std2::sort(mut v.slice());
+  int eight = 8, four = 4, seven = 7;
+  bool has8 = std2::binary_search(v.slice(), eight);
+  std::size_t pos = std2::lower_bound(v.slice(), four);
+  std2::println("has 8: {:d}, 4 goes at {}", has8, pos);
+  match (std2::find(v.slice(), seven)) {
+    .some(i) => std2::println("7 at {}", i);
+    .none => { };
+  };
+  std2::stable_sort(mut v.slice(), [](const int^ a, const int^ b) safe { return *a % 3 < *b % 3; });
+  std2::reverse(mut v.slice());
+  std2::rotate(mut v.slice(), 2);
+  for (int x : v) std2::print("{} ", x);
+  std2::println("");
+  // std2::sort(std2::subslice(mut v.slice(), 0, 10));   // past the end: panics
+}
+```
+</TabItem>
+</Tabs>
+
+### `partition`, `fill`, `copy`, `min_element` and `upper_bound`
+
+The program moves the passing scores to the front, copies them out and overwrites them. `std::copy` trusts the destination to be long enough; `std2::copy` takes the destination as a slice and panics if the lengths differ. `partition` returns a count instead of an iterator.
+
+<Tabs>
+<TabItem label="C++">
+```cpp
+#include <algorithm>
+#include <cstdio>
+#include <vector>
+
+int main() {
+  std::vector<int> scores{42, 75, 18, 90, 61, 33};
+  auto mid = std::partition(scores.begin(), scores.end(), [](int s) { return s >= 50; });
+  std::size_t passed = mid - scores.begin();
+  std::size_t lowest = std::min_element(scores.begin(), scores.end()) - scores.begin();
+  std::vector<int> top(passed);
+  std::copy(scores.begin(), mid, top.begin());
+  std::fill(scores.begin(), mid, 100);
+  std::sort(top.begin(), top.end());
+  auto above70 = top.end() - std::upper_bound(top.begin(), top.end(), 70);
+  std::printf("%zu passed, %td above 70, lowest %d\n", passed, above70, scores[lowest]);
+  // std::copy(scores.begin(), scores.end(), top.begin());   // overruns top
+}
+```
+</TabItem>
+<TabItem label="Safe C++">
+```cpp
+#feature on safety
+#include <std2.h>
+
+int main() safe {
+  std2::vector<int> scores{42, 75, 18, 90, 61, 33};
+  std::size_t passed = std2::partition(mut scores.slice(), [](const int^ s) safe { return *s >= 50; });
+  std::size_t lowest = std2::min_element(scores.slice()).or_panic();
+  std2::vector<int> top{};
+  mut top.resize(passed, 0);
+  std2::copy(std2::subslice(scores.slice(), 0, passed), mut top.slice());
+  int hundred = 100, seventy = 70;
+  std2::fill(std2::subslice(mut scores.slice(), 0, passed), hundred);
+  std2::sort(mut top.slice());
+  std::size_t above70 = top.size() - std2::upper_bound(top.slice(), seventy);
+  std2::println("{} passed, {} above 70, lowest {}", passed, above70, scores[lowest]);
+  // std2::copy(scores.slice(), mut top.slice());   // lengths differ: panics
+}
+```
+</TabItem>
+</Tabs>
+
+### Range-based `for`: reading, changing and consuming
+
+The program loops over a vector three ways: to read each element, to change each one, and to move each one out. Safe C++ chooses the way from how the range is written: `words`, `^words` or `rel words`. After the consuming loop `words` is gone, rather than left holding moved-from strings. The loop keeps the vector borrowed, so the body can't add to it.
+
+<Tabs>
+<TabItem label="C++">
+```cpp
+#include <cstdio>
+#include <string>
+#include <utility>
+#include <vector>
+
+int main() {
+  std::vector<std::string> words{"red", "green", "blue"};
+  for (const std::string& w : words) std::printf("%s\n", w.c_str());
+  for (std::string& w : words) w += "!";
+  std::vector<std::string> taken;
+  for (std::string& w : words) taken.push_back(std::move(w));
+  std::printf("%s %zu\n", taken[2].c_str(), taken.size());
+  // for (auto& w : taken) taken.push_back(w);   // invalidates the loop's iterators
+}
+```
+</TabItem>
+<TabItem label="Safe C++">
+```cpp
+#feature on safety
+#include <std2.h>
+
+int main() safe {
+  std2::vector<std2::string> words{std2::string("red"), std2::string("green"), std2::string("blue")};
+  for (const std2::string^ w : words) std2::println(w.str());
+  for (std2::string^ w : ^words) mut w.append("!");
+  std2::vector<std2::string> taken{};
+  for (std2::string w : rel words) mut taken.push_back(rel w);
+  std2::println("{} {}", taken[2], taken.size());
+  // for (const std2::string^ w : taken) mut taken.push_back(cpy *w);   // error: taken is borrowed
+}
+```
+</TabItem>
+</Tabs>
+
+### A range of your own: `iterator` and `make_iter`
+
+A `countdown` type can be the range of a `for` loop. In C++ it provides `begin` and `end` and an iterator class with three operators. In Safe C++ it implements the `make_iter` interface, whose `iter` returns a type implementing `iterator`, and that type's `next` returns each item or `.none` at the end.
+
+<Tabs>
+<TabItem label="C++">
+```cpp
+#include <cstdio>
+
+struct countdown {
+  int from;
+  struct iterator {
+    int n;
+    int operator*() const { return n; }
+    iterator& operator++() { --n; return *this; }
+    bool operator!=(const iterator& rhs) const { return n != rhs.n; }
+  };
+  iterator begin() const { return {from}; }
+  iterator end() const { return {0}; }
+};
+
+int main() {
+  for (int n : countdown{3}) std::printf("%d\n", n);
+}
+```
+</TabItem>
+<TabItem label="Safe C++">
+```cpp
+#feature on safety
+#include <std2.h>
+
+struct counter { int n; };
+
+impl counter : std2::iterator {
+  using item_type = int;
+  std2::optional<int> next(self^) safe override {
+    if (self->n <= 0) return .none;
+    return .some(self->n--);
+  }
+};
+
+struct countdown { int from; };
+
+impl countdown : std2::make_iter {
+  using iter_type = counter;
+  using iter_mut_type = counter;
+  using into_iter_type = counter;
+  iter_type iter(const self^) safe override { return counter{self->from}; }
+  iter_mut_type iter(self^) safe override { return counter{self->from}; }
+  into_iter_type iter(self) safe override { return counter{self.from}; }
+};
+
+int main() safe {
+  for (int n : countdown{3}) std2::println(n);
+}
+```
+</TabItem>
+</Tabs>
+
+### `deque`, `stack`, `queue` and `priority_queue`
+
+The program fills a deque from both ends, then feeds its elements to a stack, a queue and a priority queue ordered by `less`. In C++, `pop` returns nothing and is undefined on an empty adaptor. In std2, `pop` returns the element as an `optional`, which is `.none` when the adaptor is empty.
+
+<Tabs>
+<TabItem label="C++">
+```cpp
+#include <cstdio>
+#include <deque>
+#include <functional>
+#include <queue>
+#include <stack>
+
+int main() {
+  std::deque<int> d{2, 3};
+  d.push_front(1);
+  d.push_back(4);
+  std::printf("deque: %d..%d\n", d.front(), d.back());
+
+  std::stack<int> s;
+  std::queue<int> q;
+  std::priority_queue<int, std::vector<int>, std::less<int>> pq;
+  for (int x : d) { s.push(x); q.push(x); pq.push(x * 10 % 7); }
+  std::printf("stack %d, queue %d, largest %d\n", s.top(), q.front(), pq.top());
+  s.pop(); q.pop(); pq.pop();
+  std::printf("then %d, %d, %d\n", s.top(), q.front(), pq.top());
+  // std::stack<int>{}.pop();   // pop on an empty stack: undefined behaviour
+}
+```
+</TabItem>
+<TabItem label="Safe C++">
+```cpp
+#feature on safety
+#include <std2.h>
+
+int main() safe {
+  std2::deque<int> d{};
+  mut d.push_back(2);
+  mut d.push_back(3);
+  mut d.push_front(1);
+  mut d.push_back(4);
+  std2::println("deque: {}..{}", *d.front(), *d.back());
+
+  std2::stack<int> s{};
+  std2::queue<int> q{};
+  std2::priority_queue<int, std2::less<int>> pq{};
+  for (int x : d) { mut s.push(x); mut q.push(x); mut pq.push(x * 10 % 7); }
+  std2::println("stack {}, queue {}, largest {}", *s.top(), *q.front(), *pq.top());
+  mut s.pop(); mut q.pop(); mut pq.pop();
+  std2::println("then {}, {}, {}", *s.top(), *q.front(), *pq.top());
+  // std2::stack<int> e{}; mut e.pop().or_panic();   // pop gives .none; or_panic panics
+}
+```
+</TabItem>
+</Tabs>
+
+### `map`, `map_entry` and `set`
+
+The program counts words in an ordered map and collects them in a set. `get_or_insert` takes the place of `operator[]`, which in std2 only reads. `get_mut` returns an `optional` instead of an iterator to compare with `end()`. Iterating yields each `map_entry` with its `key` and `value`, and the map can't be changed during the loop.
+
+<Tabs>
+<TabItem label="C++">
+```cpp
+#include <cstdio>
+#include <map>
+#include <set>
+#include <string>
+
+int main() {
+  const char* words[]{"pear", "fig", "pear", "apple", "fig", "pear"};
+  std::map<std::string, int> counts;
+  std::set<std::string> seen;
+  for (const char* w : words) {
+    ++counts[w];
+    seen.insert(w);
+  }
+  for (const auto& [word, n] : counts) std::printf("%s: %d\n", word.c_str(), n);
+  if (auto it = counts.find("fig"); it != counts.end()) it->second = 0;
+  counts.erase("apple");
+  std::printf("%zu keys, %zu seen, first %s\n", counts.size(), seen.size(), seen.begin()->c_str());
+  // for (auto& [w, n] : counts) counts.erase(w);   // erases under the loop's iterator
+}
+```
+</TabItem>
+<TabItem label="Safe C++">
+```cpp
+#feature on safety
+#include <std2.h>
+
+int main() safe {
+  std2::vector<std2::string_view> words{"pear", "fig", "pear", "apple", "fig", "pear"};
+  std2::map<std2::string, int> counts{};
+  std2::set<std2::string> seen{};
+  for (const std2::string_view^ w : words) {
+    *mut counts.get_or_insert(std2::string(*w), 0) += 1;
+    mut seen.insert(std2::string(*w));
+  }
+  for (const std2::map_entry<std2::string, int>^ e : counts) std2::println("{}: {}", e->key, e->value);
+  match (mut counts.get_mut(std2::string("fig"))) -> void {
+    .some(n) => *n = 0;
+    .none => { };
+  };
+  mut counts.remove(std2::string("apple"));
+  std2::println("{} keys, {} seen, first {}", counts.size(), seen.size(), *seen.first().or_panic());
+  // for (const auto^ e : counts) mut counts.remove(e->key);   // error: counts is borrowed
+}
+```
+</TabItem>
+</Tabs>
+
+### `unordered_map`, `unordered_set` and `hash`
+
+A hash map is keyed by a type of the program's own, which specializes `hash` as it would in C++. In std2 the call operator takes `self` and the key as a borrow, and `==` is written with `self` too. Inserting while iterating can rehash the table under a C++ loop; in Safe C++ it is a compile-time error.
+
+<Tabs>
+<TabItem label="C++">
+```cpp
+#include <cstdio>
+#include <functional>
+#include <unordered_map>
+#include <unordered_set>
+
+struct point {
+  int x, y;
+  bool operator==(const point&) const = default;
+};
+
+template <> struct std::hash<point> {
+  std::size_t operator()(const point& p) const { return std::hash<long>()(p.x * 1000003L + p.y); }
+};
+
+int main() {
+  std::unordered_map<point, const char*> names{{{0, 0}, "origin"}};
+  names.insert({{1, 2}, "a"});
+  std::unordered_set<int> xs;
+  for (const auto& [p, name] : names) xs.insert(p.x);
+  std::printf("%s, %zu, %d\n", names.at({1, 2}), xs.size(), xs.contains(0));
+  // for (auto& e : names) names.insert({{5, 5}, "b"});   // a rehash invalidates the loop's iterator
+}
+```
+</TabItem>
+<TabItem label="Safe C++">
+```cpp
+#feature on safety
+#include <std2.h>
+
+struct point {
+  int x, y;
+  bool operator==(self const^, point const^ rhs) safe { return self->x == rhs->x && self->y == rhs->y; }
+};
+
+template <> struct std2::hash<point> {
+  std::size_t operator()(self, const point^ p) noexcept safe { return std2::hash<long>()(p->x * 1000003L + p->y); }
+};
+
+int main() safe {
+  std2::unordered_map<point, std2::string_view> names{};
+  mut names.insert(point{0, 0}, "origin");
+  mut names.insert(point{1, 2}, "a");
+  std2::unordered_set<int> xs{};
+  for (const std2::map_entry<point, std2::string_view>^ e : names) mut xs.insert(e->key.x);
+  int zero = 0;
+  std2::println("{}, {}, {:d}", names[point{1, 2}], xs.size(), xs.contains(zero));
+  // for (const auto^ e : names) mut names.insert(point{5, 5}, "b");   // error: names is borrowed
+}
+```
+</TabItem>
+</Tabs>
+
+### Views: `transform`, `filter`, `take`, `drop`, `enumerate`, `zip` and `concat`
+
+The program chains lazy views over two vectors. The std2 views are functions that take an iterator such as `v.iter()`, and C++20 has no `enumerate`, `zip` or `concat`, so the C++ side uses index loops for those. A view borrows its source, so the source can't be changed while the view is alive.
+
+<Tabs>
+<TabItem label="C++">
+```cpp
+#include <cstdio>
+#include <ranges>
+#include <vector>
+
+int main() {
+  std::vector<int> v{1, 2, 3, 4, 5, 6};
+  std::vector<int> w{10, 20, 30};
+  auto odd = [](int x) { return x % 2 == 1; };
+  auto square = [](int x) { return x * x; };
+  for (int x : v | std::views::filter(odd) | std::views::transform(square)) std::printf("%d ", x);
+  for (int x : v | std::views::drop(1) | std::views::take(3)) std::printf("%d ", x);
+  std::printf("\n");
+  for (std::size_t i = 0; i < w.size(); ++i) std::printf("%zu:%d ", i, w[i]);
+  for (std::size_t i = 0; i < v.size() && i < w.size(); ++i) std::printf("%d ", v[i] * w[i]);
+  for (const auto& part : {v, w}) for (int x : part) std::printf("%d", x % 10);
+  std::printf("\n");
+  // auto odds = v | std::views::filter(odd); v.push_back(7); for (int x : odds) {}   // may dangle
+}
+```
+</TabItem>
+<TabItem label="Safe C++">
+```cpp
+#feature on safety
+#include <std2.h>
+namespace views = std2::views;
+
+int main() safe {
+  std2::vector<int> v{1, 2, 3, 4, 5, 6};
+  std2::vector<int> w{10, 20, 30};
+  auto odd = [](const int^ const^ x) safe { return **x % 2 == 1; };
+  auto square = [](const int^ x) safe { return *x * *x; };
+  for (int x : views::transform(views::filter(v.iter(), odd), square)) std2::print("{} ", x);
+  for (const int^ x : views::take(views::drop(v.iter(), 1), 3)) std2::print("{} ", *x);
+  std2::println("");
+  for (std2::pair<std::size_t, const int^> p : views::enumerate(w.iter())) std2::print("{}:{} ", p.first, *p.second);
+  for (std2::pair<const int^, const int^> p : views::zip(v.iter(), w.iter())) std2::print("{} ", *p.first * *p.second);
+  for (const int^ x : views::concat(v.iter(), w.iter())) std2::print("{}", *x % 10);
+  std2::println("");
+  // auto odds = views::filter(v.iter(), odd); mut v.push_back(7); for (const int^ x : odds) {}   // error: v is borrowed
+}
+```
+</TabItem>
+</Tabs>
+
+### Consuming an iterator: `fold_left`, `count`, `any_of`, `all_of`, `none_of` and `to_vector`
+
+The program totals a list of prices, collects the cheap ones and tests them all against conditions. Each std2 function takes an iterator, here a `slice_iterator` from `prices.iter()` or a view built on one. `to_vector` of a filtered view collects borrows of the elements, not copies.
+
+<Tabs>
+<TabItem label="C++">
+```cpp
+#include <algorithm>
+#include <cstdio>
+#include <numeric>
+#include <ranges>
+#include <vector>
+
+int main() {
+  std::vector<int> prices{12, 7, 30, 18};
+  int total = std::accumulate(prices.begin(), prices.end(), 0);
+  auto cheap = prices | std::views::filter([](int p) { return p < 15; });
+  std::vector<int> cheap_list(cheap.begin(), cheap.end());
+  auto n = std::ranges::distance(cheap);
+  bool any_free = std::ranges::any_of(prices, [](int p) { return p == 0; });
+  bool all_pos = std::ranges::all_of(prices, [](int p) { return p > 0; });
+  bool none_big = std::ranges::none_of(prices, [](int p) { return p > 100; });
+  std::printf("%d %td %zu %d%d%d\n", total, n, cheap_list.size(), any_free, all_pos, none_big);
+}
+```
+</TabItem>
+<TabItem label="Safe C++">
+```cpp
+#feature on safety
+#include <std2.h>
+
+int main() safe {
+  std2::vector<int> prices{12, 7, 30, 18};
+  std2::slice_iterator<const int> items = prices.iter();
+  int total = std2::fold_left(items, 0, [](int acc, const int^ p) safe { return acc + *p; });
+  auto is_cheap = [](const int^ const^ p) safe { return **p < 15; };
+  std2::vector<const int^> cheap_list = std2::to_vector(std2::views::filter(prices.iter(), is_cheap));
+  std::size_t n = std2::count(std2::views::filter(prices.iter(), is_cheap));
+  bool any_free = std2::any_of(prices.iter(), [](const int^ p) safe { return *p == 0; });
+  bool all_pos = std2::all_of(prices.iter(), [](const int^ p) safe { return *p > 0; });
+  bool none_big = std2::none_of(prices.iter(), [](const int^ p) safe { return *p > 100; });
+  std2::println("{} {} {} {:d}{:d}{:d}", total, n, cheap_list.size(), any_free, all_pos, none_big);
+}
+```
+</TabItem>
+</Tabs>
+
+### Integer arithmetic: `checked_add`, `wrapping_sub`, `saturating_add`, `gcd`, `midpoint` and bit operations
+
+The program detects an overflow, caps a sum at the largest `int`, and uses the number and bit functions. C++ leaves signed overflow undefined, so the code has to test before it adds. std2 names the behaviour wanted: `checked_add` returns an `optional`, `wrapping_sub` wraps and `saturating_add` stops at the limit.
+
+<Tabs>
+<TabItem label="C++">
+```cpp
+#include <algorithm>
+#include <bit>
+#include <climits>
+#include <cstdio>
+#include <numeric>
+
+int main() {
+  int big = INT_MAX - 5;
+  if (big > INT_MAX - 10) std::printf("overflow\n");
+  std::printf("%u %u %d\n", 0u - 1u, std::gcd(12u, 18u), std::midpoint(big, INT_MAX));
+  std::printf("%d %d %d\n", std::popcount(0xF0u), std::min(3, 7), std::clamp(42, 0, 10));
+  int capped = big > INT_MAX - 10 ? INT_MAX : big + 10;
+  std::printf("%d %u\n", capped, std::rotl(0x80000001u, 1));
+  // int wrapped = big + 10;   // signed overflow: undefined behaviour
+}
+```
+</TabItem>
+<TabItem label="Safe C++">
+```cpp
+#feature on safety
+#include <std2.h>
+
+int main() safe {
+  int big = 2147483647 - 5;
+  if (std2::checked_add(big, 10).is_none()) std2::println("overflow");
+  std2::println("{} {} {}", std2::wrapping_sub(0u, 1u), std2::gcd(12u, 18u), std2::midpoint(big, 2147483647));
+  std2::println("{} {} {}", std2::popcount(0xF0u), std2::min(3, 7), std2::clamp(42, 0, 10));
+  int capped = std2::saturating_add(big, 10);
+  std2::println("{} {}", capped, std2::rotl(0x80000001u, 1));
+  // int wrapped = big + 10;   // not checked: say what you want with checked_, wrapping_ or saturating_
+}
+```
+</TabItem>
+</Tabs>
+
+## Ownership, cells and interfaces
+
+### A recursive type through `box`
+
+An expression tree whose nodes own their operands on the heap. In C++ a moved-from `unique_ptr` is null and can still be dereferenced; a `std2::box` is never null, and after `rel` the compiler refuses any use of the old name.
+
+<Tabs>
+<TabItem label="C++">
+```cpp
+#include <iostream>
+#include <memory>
+#include <variant>
+
+struct Expr;
+struct Add { std::unique_ptr<Expr> lhs, rhs; };
+struct Expr { std::variant<int, Add> node; };
+
+int eval(const Expr& e) {
+  if (const int* n = std::get_if<int>(&e.node)) return *n;
+  const Add& a = std::get<Add>(e.node);
+  return eval(*a.lhs) + eval(*a.rhs);
+}
+
+int main() {
+  auto one = std::make_unique<Expr>(Expr{1});
+  Expr sum{Add{std::move(one), std::make_unique<Expr>(Expr{2})}};
+  // eval(*one);  // compiles, and dereferences the null left by the move
+  std::cout << eval(sum) << '\n';
+}
+```
+</TabItem>
+<TabItem label="Safe C++">
+```cpp
+#feature on safety
+#include <std2.h>
+
+choice expr {
+  num(int),
+  add(std2::box<expr>, std2::box<expr>)
+};
+
+int eval(const expr^ e) safe {
+  return match(*e) -> int {
+    .num(n) => n;
+    .add([^const l, ^const r]) => eval(^const **l) + eval(^const **r);
+  };
+}
+
+int main() safe {
+  std2::box<expr> one(expr::num(1));
+  expr sum = expr::add(rel one, std2::box<expr>(expr::num(2)));
+  // eval(^const *one);  // error: one was relocated; a box is never null
+  std2::println(eval(^const sum));
+}
+```
+</TabItem>
+</Tabs>
+
+### `unique_ptr`: a box that may be absent
+
+A singly linked list built by pushing to the front, then printed. `std2::unique_ptr<T>` is `optional<box<T>>`, the size of one pointer, and its value is reached only through `match`, which must handle `.none`, so a forgotten null check doesn't compile.
+
+<Tabs>
+<TabItem label="C++">
+```cpp
+#include <iostream>
+#include <memory>
+
+struct Node {
+  int value;
+  std::unique_ptr<Node> next;
+};
+
+void print_all(const std::unique_ptr<Node>& list) {
+  if (!list) return;  // without this check, list->value dereferences null
+  std::cout << list->value << '\n';
+  print_all(list->next);
+}
+
+int main() {
+  std::unique_ptr<Node> head;
+  for (int i = 1; i <= 3; ++i)
+    head = std::make_unique<Node>(Node{i, std::move(head)});
+  print_all(head);
+}
+```
+</TabItem>
+<TabItem label="Safe C++">
+```cpp
+#feature on safety
+#include <std2.h>
+
+struct node {
+  int value;
+  std2::unique_ptr<node> next;  // optional<box<node>>: .none is the null
+};
+
+void print_all(const std2::unique_ptr<node>^ list) safe {
+  // The value is reached only through match, which must handle .none.
+  match(*list) {
+    .some(^const b) => { std2::println((**b).value); print_all(^const (**b).next); };
+    .none => { };
+  };
+}
+
+int main() safe {
+  std2::unique_ptr<node> head = .none;
+  for (int i = 1; i <= 3; ++i)
+    head = .some(std2::box<node>(node{i, rel head}));
+  print_all(^const head);
+}
+```
+</TabItem>
+</Tabs>
+
+### `rc` and `rc<T>::weak`
+
+A tree in which children are shared owners and each child points back to its parent without owning it. As with `shared_ptr`, a strong cycle would leak, so the back link is weak. `rc` is read-only, so the child list sits in a `ref_cell`; and because its counts are not atomic, `rc` is not `send`, which the compiler checks.
+
+<Tabs>
+<TabItem label="C++">
+```cpp
+#include <iostream>
+#include <memory>
+#include <string>
+#include <vector>
+
+struct Node {
+  std::string name;
+  std::weak_ptr<Node> parent;  // a shared_ptr here would form a cycle that is never freed
+  std::vector<std::shared_ptr<Node>> children;
+};
+
+int main() {
+  auto root = std::make_shared<Node>(Node{"root"});
+  auto leaf = std::make_shared<Node>(Node{"leaf", root});
+  root->children.push_back(leaf);
+  if (auto p = leaf->parent.lock())
+    std::cout << leaf->name << " -> " << p->name << '\n';
+  std::cout << leaf.use_count() << ' ' << root.use_count() << '\n';
+}
+```
+</TabItem>
+<TabItem label="Safe C++">
+```cpp
+#feature on safety
+#include <std2.h>
+
+struct node {
+  std2::string name;
+  std2::optional<std2::rc<node>::weak> parent;  // an rc here would form a cycle that is never freed
+  std2::ref_cell<std2::vector<std2::rc<node>>> children;
+};
+
+// The counts are not atomic, so an rc can't be sent to another thread.
+static_assert(!impl<std2::rc<node>, std2::send>);
+
+std2::rc<node> make(std2::string_view name, std2::optional<std2::rc<node>::weak> parent) safe {
+  return std2::rc<node>(node{std2::string(name), rel parent, std2::ref_cell(std2::vector<std2::rc<node>>())});
+}
+
+int main() safe {
+  std2::rc<node> root = make("root", .none);
+  std2::rc<node> leaf = make("leaf", .some(root.downgrade()));
+  {
+    auto kids = root->children.borrow_mut();
+    mut (*mut kids).push_back(cpy leaf);
+  }
+  match(leaf->parent) {
+    .some(^const w) => match(w.upgrade()) {
+      .some(p) => std2::println("{} -> {}", leaf->name, p->name);
+      .none => void();
+    };
+    .none => void();
+  };
+  std2::println("{} {}", leaf.strong_count(), root.strong_count());
+}
+```
+</TabItem>
+</Tabs>
+
+### `cell` and `ref_cell`
+
+Two loggers share one list of lines and count their own calls, all through `const` access. C++ allows a reference into the shared vector to dangle when another alias appends to it. In Safe C++ the count is a `cell`, which only copies values in and out, and the list is a `ref_cell`, which counts borrows at run time: asking to write while a reader is live panics instead of dangling.
+
+<Tabs>
+<TabItem label="C++">
+```cpp
+#include <iostream>
+#include <memory>
+#include <string>
+#include <vector>
+
+using Lines = std::shared_ptr<std::vector<std::string>>;
+
+struct Logger {
+  Lines lines;
+  mutable int calls = 0;
+  void log(const std::string& s) const { ++calls; lines->push_back(s); }
+};
+
+int main() {
+  auto lines = std::make_shared<std::vector<std::string>>();
+  const Logger a{lines}, b{lines};
+  a.log("start");
+  // const std::string& first = lines->front(); b.log("stop");  // push_back may reallocate: first dangles
+  b.log("stop");
+  for (const std::string& s : *lines) std::cout << s << '\n';
+  std::cout << a.calls << ' ' << b.calls << '\n';
+}
+```
+</TabItem>
+<TabItem label="Safe C++">
+```cpp
+#feature on safety
+#include <std2.h>
+
+using lines_t = std2::rc<std2::ref_cell<std2::vector<std2::string>>>;
+
+struct logger {
+  lines_t lines;
+  std2::cell<int> calls;
+  void log(const self^, std2::string_view s) safe {
+    self->calls.set(self->calls.get() + 1);
+    auto v = self->lines->borrow_mut();  // panics if any borrow of the vector is live
+    mut (*mut v).push_back(std2::string(s));
+  }
+};
+
+int main() safe {
+  lines_t lines = lines_t(std2::ref_cell(std2::vector<std2::string>()));
+  const logger a{cpy lines, std2::cell(0)}, b{cpy lines, std2::cell(0)};
+  a.log("start");
+  // auto first = lines->borrow(); b.log("stop");  // borrow_mut panics: first is live
+  b.log("stop");
+  auto all = lines->borrow();
+  for (const std2::string^ s : *all) std2::println(s.str());
+  std2::println("{} {}", a.calls.get(), b.calls.get());
+}
+```
+</TabItem>
+</Tabs>
+
+### `unsafe_cell`, `sync` and `send`
+
+A counter that changes through a `const` borrow, built directly on `unsafe_cell`, the primitive under every cell. C++'s `mutable` makes a `const` object quietly unsafe to share between threads. `unsafe_cell` is not `sync`, so neither is any class that holds one, and the compiler refuses to share it between threads; the two reads and writes through its pointer are the only `unsafe` code, with the reason they are sound.
+
+<Tabs>
+<TabItem label="C++">
+```cpp
+#include <iostream>
+
+class Counter {
+  mutable int n_ = 0;  // two threads calling bump() on one const Counter would race
+
+public:
+  void bump() const { ++n_; }
+  int get() const { return n_; }
+};
+
+int main() {
+  const Counter c;
+  const Counter& alias = c;
+  c.bump();
+  alias.bump();
+  std::cout << c.get() << '\n';
+}
+```
+</TabItem>
+<TabItem label="Safe C++">
+```cpp
+#feature on safety
+#include <std2.h>
+
+class counter {
+  std2::unsafe_cell<int> n_;
+
+public:
+  counter() safe : n_(0) {}
+  // Sound: the value is never lent out, so no borrow of it is live here, and
+  // a counter is not sync, so no other thread accesses it at the same time.
+  void bump(const self^) safe { unsafe { *self->n_.get() += 1; } }
+  int get(const self^) safe { unsafe { return *self->n_.get(); } }
+};
+
+// unsafe_cell is not sync, so a counter can't be shared between threads.
+static_assert(!impl<counter, std2::sync> && impl<counter, std2::send>);
+
+int main() safe {
+  const counter c;
+  const counter^ alias = ^const c;
+  c.bump();
+  alias.bump();
+  std2::println(c.get());
+}
+```
+</TabItem>
+</Tabs>
+
+### `swap`, `replace`, `exchange`, `pair` and `tuple`
+
+Values are exchanged and replaced, and a tuple is unpacked into a pair. std2's functions take mutable borrows and relocate the values as bytes, so the borrow checker guarantees the two sides of a `swap` are different objects. `replace` is Rust's name and `exchange` the C++ one; tuple types are written `(int, std2::string)`.
+
+<Tabs>
+<TabItem label="C++">
+```cpp
+#include <iostream>
+#include <string>
+#include <tuple>
+#include <utility>
+
+std::tuple<int, std::string> parse(int n) { return {n, std::to_string(n)}; }
+
+int main() {
+  std::string a = "left", b = "right";
+  std::swap(a, b);
+  std::string was_a = std::exchange(a, "new");
+  std::string was_b = std::exchange(b, "next");
+  std::cout << a << ' ' << b << ' ' << was_a << ' ' << was_b << '\n';
+
+  std::tuple<int, std::string> t = parse(42);
+  std::pair<int, std::string> p{std::get<0>(t), std::move(std::get<1>(t))};
+  std::cout << p.first << ' ' << p.second << '\n';
+}
+```
+</TabItem>
+<TabItem label="Safe C++">
+```cpp
+#feature on safety
+#include <std2.h>
+
+// (int, std2::string) is the tuple type std2::tuple<int, std2::string>.
+(int, std2::string) parse(int n) safe { return (n, std2::to_string(n)); }
+
+int main() safe {
+  std2::string a("left"), b("right");
+  std2::swap(^a, ^b);  // std2::swap(^a, ^a) is an error: two mutable borrows of a
+  std2::string was_a = std2::replace(^a, std2::string("new"));
+  std2::string was_b = std2::exchange(^b, std2::string("next"));
+  std2::println("{} {} {} {}", a, b, was_a, was_b);
+
+  (int, std2::string) t = parse(42);
+  std2::pair<int, std2::string> p(t.0, rel t.1);
+  std2::println("{} {}", p.first, p.second);
+}
+```
+</TabItem>
+</Tabs>
+
+### `manually_drop` and `forget`
+
+Two values whose destructors never run. C++ needs a union for the first, and nothing stops a use after a manual destructor call. `std2::manually_drop` keeps the value but doesn't destroy it, and its `destroy()` is not `safe`; `std2::forget` is safe, because a value that is never destroyed leaks but can't be reached again.
+
+<Tabs>
+<TabItem label="C++">
+```cpp
+#include <iostream>
+#include <memory>
+#include <string>
+
+union Held {
+  std::string s;
+  explicit Held(const char* text) : s(text) {}
+  ~Held() {}  // does not destroy s
+};
+
+int main() {
+  Held h("held");
+  std::cout << h.s << '\n';
+  // h.s.~basic_string(); std::cout << h.s;  // compiles: a use after destruction
+
+  auto p = std::make_unique<std::string>("forgotten");
+  p.release();  // leaked on purpose: its destructor never runs
+}
+```
+</TabItem>
+<TabItem label="Safe C++">
+```cpp
+#feature on safety
+#include <std2.h>
+
+int main() safe {
+  // The string is not destroyed with h; destroy() would do it, but isn't safe.
+  std2::manually_drop<std2::string> h(std2::string("held"));
+  std2::println(h.get().str());
+
+  // A value that is never destroyed leaks, but nothing can reach it again.
+  std2::forget(std2::string("forgotten"));
+}
+```
+</TabItem>
+</Tabs>
+
+### `cpy`, `rel` and `is_clone`
+
+A vector is copied once and moved once. In C++ a copy is silent and a moved-from vector can still be used. In Safe C++ the copy is written `cpy` and is a deep clone, a plain `= a` is an error, and after `rel` the old name can't be used. `is_clone_v` says whether a container can be copied at all.
+
+<Tabs>
+<TabItem label="C++">
+```cpp
+#include <iostream>
+#include <string>
+#include <vector>
+
+int main() {
+  std::vector<std::string> a{"x", "y"};
+  std::vector<std::string> b = a;             // a deep copy, made silently
+  b.push_back("z");
+  std::vector<std::string> c = std::move(a);  // a is left valid but unspecified
+  // std::cout << a[0];  // compiles: a is probably empty, so this reads out of bounds
+  std::cout << b.size() << ' ' << c.size() << '\n';
+}
+```
+</TabItem>
+<TabItem label="Safe C++">
+```cpp
+#feature on safety
+#include <std2.h>
+
+// A container can be copied when its elements can; a mutable borrow can't.
+static_assert(std2::is_clone_v<std2::vector<std2::string>>);
+static_assert(!std2::is_clone_v<std2::vector<int^>>);
+
+int main() safe {
+  std2::vector<std2::string> a{std2::string("x"), std2::string("y")};
+  std2::vector<std2::string> b = cpy a;  // a deep copy; `= a` alone is an error
+  mut b.push_back(std2::string("z"));
+  std2::vector<std2::string> c = rel a;  // a is gone from here on
+  // std2::println(a[0].str());  // error: a was relocated
+  std2::println("{} {}", b.size(), c.size());
+}
+```
+</TabItem>
+</Tabs>
+
+### Core interfaces: `cloneable`, `equal`, `ordered`, `hashable`, `display`, `default_value`
+
+A price type that can be sorted, printed and used as a hash key. C++ does this with operators, a `std::hash` specialisation and `operator<<`. In Safe C++ the class implements std2's interfaces with `impl`, and std2 uses them: `sort` and `less` through `ordered`, `println` through `display`, and `unordered_set` through `hashable` and `equal`.
+
+<Tabs>
+<TabItem label="C++">
+```cpp
+#include <algorithm>
+#include <compare>
+#include <format>
+#include <iostream>
+#include <unordered_set>
+#include <vector>
+
+struct Price {
+  int pounds = 0, pence = 0;
+  auto operator<=>(const Price&) const = default;
+};
+
+template<> struct std::hash<Price> {
+  size_t operator()(const Price& p) const { return std::hash<int>()(p.pounds * 100 + p.pence); }
+};
+
+std::ostream& operator<<(std::ostream& os, const Price& p) {
+  return os << std::format("{}.{:02}", p.pounds, p.pence);
+}
+
+int main() {
+  std::vector<Price> v{{2, 5}, {1, 99}, Price{}};
+  std::sort(v.begin(), v.end(), std::less<Price>());
+  for (const Price& p : v) std::cout << p << '\n';
+  std::unordered_set<Price> seen(v.begin(), v.end());
+  seen.insert(Price{2, 5});
+  std::cout << seen.size() << " distinct\n";
+}
+```
+</TabItem>
+<TabItem label="Safe C++">
+```cpp
+#feature on safety
+#include <std2.h>
+
+struct price {
+  int pounds, pence;
+  int total(const self^) safe { return self->pounds * 100 + self->pence; }
+};
+
+impl price : std2::cloneable {
+  price clone(const self^) safe override { return price{self->pounds, self->pence}; }
+};
+impl price : std2::equal {
+  bool eq(const self^, const price^ rhs) safe override { return self.total() == rhs.total(); }
+};
+impl price : std2::ordered {
+  std2::ordering cmp(const self^, const price^ rhs) safe override {
+    return std2::compare(^const self.total(), ^const rhs.total());
+  }
+};
+impl price : std2::hashable {
+  std::size_t hash(const self^) safe override { return std2::hash<int>()(self.total()); }
+};
+impl price : std2::display {
+  void fmt(const self^, std2::string^ out) safe override {
+    out.append(std2::format("{}.{:02}", self->pounds, self->pence).str());
+  }
+};
+impl price : std2::default_value {
+  static price make() safe override { return price{0, 0}; }
+};
+
+int main() safe {
+  std2::vector<price> v{price{2, 5}, price{1, 99}, impl<price, std2::default_value>::make()};
+  std2::sort(mut v.slice(), std2::less<price>());  // less uses ordered
+  for (const price^ p : v) std2::println("{}", *p);  // display
+  std2::unordered_set<price> seen{};  // hashable and equal
+  for (const price^ p : v) mut seen.insert(std2::clone(p));
+  mut seen.insert(price{2, 5});
+  std2::println("{} distinct", seen.size());
+}
+```
+</TabItem>
+</Tabs>
+
+### `from` and `into`
+
+A temperature, an integer and a string are converted. C++ uses a converting constructor and implicit conversions, including ones that lose information. In Safe C++ a type implements `from<T>` for each source type, `into<To>` converts through it, and std2 provides only the conversions that can't lose information.
+
+<Tabs>
+<TabItem label="C++">
+```cpp
+#include <iostream>
+#include <memory>
+#include <string>
+
+struct Fahrenheit { double degrees; };
+struct Celsius {
+  double degrees;
+  explicit Celsius(Fahrenheit f) : degrees((f.degrees - 32.0) * 5.0 / 9.0) {}
+};
+
+int main() {
+  Celsius c(Fahrenheit{212.0});
+  int n = 7;
+  long wide = n;
+  int back = wide;  // compiles: long to int can lose information
+  auto b = std::make_unique<std::string>("boxed");
+  std::cout << c.degrees << ' ' << wide << ' ' << back << ' ' << *b << '\n';
+}
+```
+</TabItem>
+<TabItem label="Safe C++">
+```cpp
+#feature on safety
+#include <std2.h>
+
+struct fahrenheit { double degrees; };
+struct celsius { double degrees; };
+
+impl celsius : std2::from<fahrenheit> {
+  static celsius from(fahrenheit f) safe override { return celsius{(f.degrees - 32.0) * 5.0 / 9.0}; }
+};
+
+int main() safe {
+  celsius c = std2::into<celsius>(fahrenheit{212.0});
+  int n = 7;
+  long wide = std2::into<long>(n);
+  int back = static_cast<int>(wide);  // std2::into<int>(wide) is an error: it can lose information
+  auto b = std2::into<std2::box<std2::string>>(std2::string("boxed"));
+  std2::println("{} {} {} {}", c.degrees, wide, back, *b);
+}
+```
+</TabItem>
+</Tabs>
+
+### The `error` interface
+
+A check that fails for values that are too large. C++ throws an exception whose class describes itself with `what()`. Safe C++ has no exceptions: the function returns `std2::expected`, and the error type describes itself by implementing `std2::error`.
+
+<Tabs>
+<TabItem label="C++">
+```cpp
+#include <exception>
+#include <iostream>
+
+struct TooLarge : std::exception {
+  const char* what() const noexcept override { return "value is too large"; }
+};
+
+int check(int n) {
+  if (n > 64) throw TooLarge();
+  return n;
+}
+
+int main() {
+  for (int n : {8, 100}) {
+    try {
+      std::cout << check(n) << '\n';
+    } catch (const std::exception& e) {
+      std::cout << e.what() << '\n';
+    }
+  }
+}
+```
+</TabItem>
+<TabItem label="Safe C++">
+```cpp
+#feature on safety
+#include <std2.h>
+
+struct too_large {};
+
+impl too_large : std2::error {
+  std2::string message(const self^) safe override { return std2::string("value is too large"); }
+};
+
+std2::expected<int, too_large> check(int n) safe {
+  if (n > 64) return .err(too_large{});
+  return .ok(n);
+}
+
+int main() safe {
+  std2::vector<int> inputs{8, 100};
+  for (const int^ n : inputs) {
+    match(check(*n)) {
+      .ok(v) => std2::println(v);
+      .err(e) => std2::println(e.std2::error::message().str());
+    };
+  }
+}
+```
+</TabItem>
+</Tabs>
+
+## Concurrency, time and files
+
+### `thread`, `arc` and `atomic`
+
+Four threads add to one shared counter. In C++ a plain `int` in place of the atomic compiles and races; in Safe C++ each thread gets its own `arc` to an `atomic`, and `std2::thread` refuses an `rc` or a borrow of a local.
+
+<Tabs>
+<TabItem label="C++">
+```cpp
+#include <atomic>
+#include <iostream>
+#include <thread>
+#include <vector>
+
+int main() {
+  std::atomic<int> hits{0};  // a plain int here compiles too, and races
+  std::vector<std::thread> workers;
+  for (int i = 0; i < 4; ++i)
+    workers.emplace_back([&hits] {
+      for (int j = 0; j < 1000; ++j) ++hits;
+    });
+  for (std::thread& t : workers) t.join();
+  std::cout << hits << '\n';
+}
+```
+</TabItem>
+<TabItem label="Safe C++">
+```cpp
+#feature on safety
+#include <std2.h>
+
+void count(std2::arc<std2::atomic<int>> hits, int n) safe {
+  for (int j = 0; j < n; ++j) hits->fetch_add(1);
+}
+
+int main() safe {
+  // The counter must be atomic and shared through arc: an rc or a borrow
+  // of a local is refused by std2::thread.
+  std2::arc<std2::atomic<int>> hits(std2::atomic<int>(0));
+  std2::vector<std2::thread> workers{};
+  for (int i = 0; i < 4; ++i)
+    mut workers.push_back(std2::thread(count, cpy hits, 1000));
+  while (!workers.empty()) {
+    std2::thread t = (mut workers.pop_back()).or_panic();
+    t rel.join();
+  }
+  std2::println(hits->load());
+}
+```
+</TabItem>
+</Tabs>
+
+### `mutex` and `lock_guard`
+
+Three threads add squares to a shared list under a lock. A `std::mutex` sits beside the data it guards, so nothing stops code from touching the data without it; a `std2::mutex` owns the vector, and the `lock_guard` from `lock()` is the only way to reach it.
+
+<Tabs>
+<TabItem label="C++">
+```cpp
+#include <iostream>
+#include <mutex>
+#include <thread>
+#include <vector>
+
+std::mutex m;
+std::vector<int> squares;  // guarded by m, but only by convention
+
+void work(int id) {
+  std::lock_guard<std::mutex> lock(m);
+  squares.push_back(id * id);
+}
+
+int main() {
+  std::thread a(work, 1), b(work, 2), c(work, 3);
+  a.join(); b.join(); c.join();
+  // squares.push_back(0);  // compiles: nothing makes code take the lock
+  int sum = 0;
+  for (int s : squares) sum += s;
+  std::cout << sum << '\n';
+}
+```
+</TabItem>
+<TabItem label="Safe C++">
+```cpp
+#feature on safety
+#include <std2.h>
+
+// The mutex owns the vector: the only way to reach it is through a guard.
+using shared_squares = std2::arc<std2::mutex<std2::vector<int>>>;
+
+void work(shared_squares squares, int id) safe {
+  auto guard = squares->lock();  // a lock_guard: unlocks when dropped
+  mut (*mut guard).push_back(id * id);
+}
+
+int main() safe {
+  shared_squares squares(std2::mutex<std2::vector<int>>(std2::vector<int>{}));
+  std2::thread a(work, cpy squares, 1);
+  std2::thread b(work, cpy squares, 2);
+  std2::thread c(work, cpy squares, 3);
+  a rel.join(); b rel.join(); c rel.join();
+  auto guard = squares->lock();
+  int sum = 0;
+  for (const int^ s : *guard) sum += *s;
+  std2::println(sum);
+}
+```
+</TabItem>
+</Tabs>
+
+### `shared_mutex` and `shared_lock_guard`
+
+A writer changes a setting, then two readers read it at the same time. `lock()` gives a `lock_guard` that can write; `lock_shared()` gives a `shared_lock_guard` that hands out only a `const` borrow, so a write under a shared lock does not compile.
+
+<Tabs>
+<TabItem label="C++">
+```cpp
+#include <atomic>
+#include <iostream>
+#include <mutex>
+#include <shared_mutex>
+#include <string>
+#include <thread>
+
+std::shared_mutex m;
+std::string mode = "fast";  // guarded by m, but only by convention
+std::atomic<int> total{0};
+
+void reader() {
+  std::shared_lock lock(m);
+  total += mode.size();
+  // mode += "!";  // compiles: a write under a shared lock
+}
+
+int main() {
+  {
+    std::unique_lock lock(m);
+    mode = "careful";
+  }
+  std::thread a(reader), b(reader);
+  a.join(); b.join();
+  std::cout << total << '\n';
+}
+```
+</TabItem>
+<TabItem label="Safe C++">
+```cpp
+#feature on safety
+#include <std2.h>
+
+struct state {
+  std2::shared_mutex<std2::string> mode;
+  std2::atomic<int> total;
+  state() safe : mode(std2::string("fast")), total(0) { }
+};
+
+void reader(std2::arc<state> s) safe {
+  auto guard = s->mode.lock_shared();  // a shared_lock_guard: read only
+  s->total.fetch_add(static_cast<int>((*guard).size()));
+  // mut (*mut guard).push(U'!');  // error: the guard gives only a const borrow
+}
+
+int main() safe {
+  std2::arc<state> s(state{});
+  {
+    auto guard = s->mode.lock();  // a lock_guard: the only writer
+    *mut guard = std2::string("careful");
+  }
+  std2::thread a(reader, cpy s);
+  std2::thread b(reader, cpy s);
+  a rel.join(); b rel.join();
+  std2::println(s->total.load());
+}
+```
+</TabItem>
+</Tabs>
+
+### `condition_variable`
+
+One thread waits until another hands it a value. In Safe C++ the value lives inside the mutex, and the thread waits through the guard: `guard.wait(cv)` unlocks the mutex while it blocks and locks it again before it returns.
+
+<Tabs>
+<TabItem label="C++">
+```cpp
+#include <condition_variable>
+#include <iostream>
+#include <mutex>
+#include <thread>
+
+std::mutex m;
+std::condition_variable ready;
+int value = 0;  // guarded by m, but only by convention
+
+void consumer() {
+  std::unique_lock lock(m);
+  ready.wait(lock, [] { return value != 0; });
+  std::cout << "got " << value << '\n';
+}
+
+int main() {
+  std::thread t(consumer);
+  {
+    std::lock_guard lock(m);
+    value = 42;
+  }
+  // value = 42;  // compiles without the lock: a race, and the wake-up can be lost
+  ready.notify_one();
+  t.join();
+}
+```
+</TabItem>
+<TabItem label="Safe C++">
+```cpp
+#feature on safety
+#include <std2.h>
+
+struct mailbox {
+  std2::mutex<int> value;
+  std2::condition_variable ready;
+  mailbox() safe : value(0), ready() { }
+};
+
+void consumer(std2::arc<mailbox> box) safe {
+  auto guard = box->value.lock();
+  // wait unlocks the mutex while blocked and locks it again to return.
+  while (*guard == 0) mut guard.wait(box->ready);
+  std2::println("got {}", *guard);
+}
+
+int main() safe {
+  std2::arc<mailbox> box(mailbox{});
+  std2::thread t(consumer, cpy box);
+  {
+    auto guard = box->value.lock();
+    *mut guard = 42;
+  }
+  box->ready.notify_one();
+  t rel.join();
+}
+```
+</TabItem>
+</Tabs>
+
+### `once_flag` and `latch`
+
+Three threads each ask for a one-time initialisation, and the main thread waits until all three have finished. `std2::call_once` takes a closure that must be callable in a safe context.
+
+<Tabs>
+<TabItem label="C++">
+```cpp
+#include <atomic>
+#include <iostream>
+#include <latch>
+#include <mutex>
+#include <thread>
+
+std::once_flag init;
+std::atomic<int> inits{0};
+std::latch done(3);
+
+void worker() {
+  std::call_once(init, [] { ++inits; });
+  done.count_down();
+}
+
+int main() {
+  std::thread a(worker), b(worker), c(worker);
+  done.wait();
+  std::cout << "initialized " << inits << " time(s)\n";
+  a.join(); b.join(); c.join();
+}
+```
+</TabItem>
+<TabItem label="Safe C++">
+```cpp
+#feature on safety
+#include <std2.h>
+
+struct startup {
+  std2::once_flag init;
+  std2::atomic<int> inits;
+  std2::latch done;
+  startup() safe : init(), inits(0), done(3) { }
+};
+
+void worker(std2::arc<startup> s) safe {
+  const startup^ r = ^const *s;
+  std2::call_once(s->init, [r]() safe { r->inits.fetch_add(1); });
+  s->done.count_down();
+}
+
+int main() safe {
+  std2::arc<startup> s(startup{});
+  std2::thread a(worker, cpy s);
+  std2::thread b(worker, cpy s);
+  std2::thread c(worker, cpy s);
+  s->done.wait();
+  std2::println("initialized {} time(s)", s->inits.load());
+  a rel.join(); b rel.join(); c rel.join();
+}
+```
+</TabItem>
+</Tabs>
+
+### `atomic_flag`
+
+Four threads race to claim a prize, and `test_and_set` lets exactly one of them win. Like the other synchronisation types, the flag is shared through an `arc` instead of a global.
+
+<Tabs>
+<TabItem label="C++">
+```cpp
+#include <atomic>
+#include <iostream>
+#include <thread>
+
+std::atomic_flag claimed;  // starts clear
+std::atomic<int> winners{0};
+
+void race() {
+  if (!claimed.test_and_set()) ++winners;
+}
+
+int main() {
+  std::thread a(race), b(race), c(race), d(race);
+  a.join(); b.join(); c.join(); d.join();
+  std::cout << winners << " winner, flag " << (claimed.test() ? "set" : "clear") << '\n';
+}
+```
+</TabItem>
+<TabItem label="Safe C++">
+```cpp
+#feature on safety
+#include <std2.h>
+
+struct prize {
+  std2::atomic_flag claimed;  // starts clear
+  std2::atomic<int> winners;
+  prize() safe : claimed(), winners(0) { }
+};
+
+void race(std2::arc<prize> p) safe {
+  if (!p->claimed.test_and_set()) p->winners.fetch_add(1);
+}
+
+int main() safe {
+  std2::arc<prize> p(prize{});
+  std2::thread a(race, cpy p);
+  std2::thread b(race, cpy p);
+  std2::thread c(race, cpy p);
+  std2::thread d(race, cpy p);
+  a rel.join(); b rel.join(); c rel.join(); d rel.join();
+  std2::println("{} winner, flag set: {}", p->winners.load(), p->claimed.test());
+}
+```
+</TabItem>
+</Tabs>
+
+### `thread` with owned arguments, `send` and `sync`
+
+A function starts a thread and returns it. In C++ a lambda that captures a local by reference compiles and dangles; in Safe C++ the thread must own what it is given, so the string is moved in with `rel`, and the type traits `~is_send` and `~is_sync` say what may cross threads.
+
+<Tabs>
+<TabItem label="C++">
+```cpp
+#include <iostream>
+#include <string>
+#include <thread>
+
+void greet(std::string name) { std::cout << "hello, " << name << '\n'; }
+
+std::thread start() {
+  std::string name = "worker";
+  // return std::thread([&name] { greet(name); });  // compiles: name dies first
+  return std::thread(greet, std::move(name));
+}
+
+int main() {
+  std::thread t = start();
+  t.join();
+}
+```
+</TabItem>
+<TabItem label="Safe C++">
+```cpp
+#feature on safety
+#include <std2.h>
+
+void greet(std2::string name) safe { std2::println("hello, {}", name); }
+
+std2::thread start() safe {
+  std2::string name("worker");
+  // Passing ^const name is refused: name would be dropped while borrowed.
+  return std2::thread(greet, rel name);
+}
+
+// A thread's function and arguments must be send; what threads share must be sync.
+static_assert(std2::string~is_send && !std2::rc<int>~is_send);
+static_assert(std2::mutex<int>~is_sync && !std2::cell<int>~is_sync);
+
+int main() safe {
+  std2::thread t = start();
+  t rel.join();
+}
+```
+</TabItem>
+</Tabs>
+
+### `duration`, `time_point`, `steady_clock` and `system_clock`
+
+The program adds durations, times a short sleep with the steady clock, and reads the wall clock. std2 has a single `duration` type counted in nanoseconds, so no `duration_cast` is needed, and arithmetic that overflows panics.
+
+<Tabs>
+<TabItem label="C++">
+```cpp
+#include <chrono>
+#include <iostream>
+#include <thread>
+
+namespace chrono = std::chrono;
+
+int main() {
+  auto timeout = chrono::seconds(90) + chrono::milliseconds(500);
+  std::cout << chrono::duration_cast<chrono::milliseconds>(timeout).count() << " ms\n";
+  chrono::steady_clock::time_point start = chrono::steady_clock::now();
+  std::this_thread::sleep_for(chrono::milliseconds(10));
+  auto elapsed = chrono::steady_clock::now() - start;
+  std::cout << std::boolalpha;
+  std::cout << "slept at least 10 ms: " << (elapsed >= chrono::milliseconds(10)) << '\n';
+  chrono::system_clock::time_point now = chrono::system_clock::now();
+  std::cout << "after 2020: " << (now.time_since_epoch() > chrono::seconds(1577836800)) << '\n';
+}
+```
+</TabItem>
+<TabItem label="Safe C++">
+```cpp
+#feature on safety
+#include <std2.h>
+
+namespace chrono = std2::chrono;
+
+int main() safe {
+  // One duration type, counted in nanoseconds; overflow panics.
+  chrono::duration timeout = chrono::seconds(90) + chrono::milliseconds(500);
+  std2::println("{} ms", timeout.to_milliseconds());
+  chrono::time_point<chrono::steady_clock> start = chrono::steady_clock::now();
+  std2::this_thread::sleep_for(chrono::milliseconds(10));
+  chrono::duration elapsed = chrono::steady_clock::now() - start;
+  std2::println("slept at least 10 ms: {}", elapsed >= chrono::milliseconds(10));
+  chrono::time_point<chrono::system_clock> now = chrono::system_clock::now();
+  std2::println("after 2020: {}", now.time_since_epoch() > chrono::seconds(1577836800));
+}
+```
+</TabItem>
+</Tabs>
+
+### `file`
+
+The program writes two lines to a file and reads them back. Each `std2::file` operation returns an `expected` holding the `errno` value on failure, so an error cannot pass unnoticed, and the file is closed when it is dropped.
+
+<Tabs>
+<TabItem label="C++">
+```cpp
+#include <fstream>
+#include <iostream>
+#include <sstream>
+
+int main() {
+  const char* path = "/tmp/example.txt";
+  {
+    std::ofstream out(path);
+    out << "first line\nsecond line\n";  // a failed open or write is silent
+  }  // closed here
+  std::ifstream in(path);
+  if (!in) {
+    std::cout << "cannot open " << path << '\n';
+    return 1;
+  }
+  std::stringstream text;
+  text << in.rdbuf();
+  std::cout << text.str();
+}
+```
+</TabItem>
+<TabItem label="Safe C++">
+```cpp
+#feature on safety
+#include <std2.h>
+
+int main() safe {
+  std2::string_view path = "/tmp/example.txt";
+  {
+    // Every operation that can fail returns an expected holding errno.
+    std2::file out = std2::file::open(path, "w").or_panic();
+    mut out.write_text("first line\nsecond line\n").or_panic();
+  }  // closed here, when out is dropped
+  std2::expected<std2::file, int> opened = std2::file::open(path, "r");
+  if (opened.is_err()) {
+    std2::println("cannot open {}: errno {}", path, (rel opened).err_or_panic());
+    return 1;
+  }
+  std2::file in = (rel opened).or_panic();
+  std2::string text = mut in.read_to_string().or_panic();
+  std2::print(text);
+}
+```
+</TabItem>
+</Tabs>
+
+### `<std2/interop.h>`
+
+Safe code calls an existing function that returns a `std::string`. The call goes in an `unsafe` block, because ordinary C++ is not `safe`; `std2::println` prints the `std::string` directly, and a `std2::str` over its bytes checks that the text is UTF-8.
+
+<Tabs>
+<TabItem label="C++">
+```cpp
+#include <iostream>
+#include <string>
+
+// A function from an existing library.
+std::string user_name() { return "Ada"; }
+
+int main() {
+  std::string name = user_name();
+  std::cout << name << '\n';
+  std::string greeting = "hello, " + name;
+  std::cout << greeting << " (" << greeting.size() << " bytes)\n";
+}
+```
+</TabItem>
+<TabItem label="Safe C++">
+```cpp
+#feature on safety
+#include <std2.h>
+
+// A function from an existing library: ordinary C++, not safe.
+std::string user_name() { return "Ada"; }
+
+int main() safe {
+  unsafe { std::string name = user_name(); }
+  std2::println(name);  // <std2/interop.h> prints a std::string directly
+  // A copy into std2: the string_view constructor checks the text is UTF-8.
+  unsafe { std2::str text(std2::slice_from_raw_parts(name.data(), name.size())); }
+  std2::string greeting("hello, ");
+  mut greeting.append(text);
+  std2::println("{} ({} bytes)", greeting, greeting.size());
+}
+```
+</TabItem>
+</Tabs>

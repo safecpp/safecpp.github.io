@@ -1,0 +1,57 @@
+{
+  "name": "safecpp-injection",
+  "scopeName": "source.cpp.safecpp-injection",
+  "injectTo": ["source.cpp"],
+  "injectionSelector": "L:source.cpp -comment -string",
+  "patterns": [
+    { "include": "#feature-directive" },
+    { "include": "#unwrap-jumps" },
+    { "include": "#keywords" },
+    { "include": "#match-arrow" },
+    { "include": "#borrow-lifetime" },
+    { "include": "#lifetime-params" },
+    { "include": "#borrow" }
+  ],
+  "repository": {
+    "feature-directive": {
+      "match": "^\\s*(#)\\s*(feature)\\b\\s*(on|off)?\\s*(\\w+)?",
+      "captures": {
+        "1": { "name": "keyword.control.directive.safecpp" },
+        "2": { "name": "keyword.control.directive.safecpp" },
+        "3": { "name": "keyword.control.directive.safecpp" },
+        "4": { "name": "entity.name.function.preprocessor.safecpp" }
+      }
+    },
+    "unwrap-jumps": {
+      "match": "\\b(return|break|continue)\\?",
+      "name": "keyword.control.unwrap.safecpp"
+    },
+    "keywords": {
+      "match": "\\b(safe|unsafe|choice|match|mut|cpy|rel|drp|interface|impl|self|dyn|where)\\b",
+      "name": "keyword.other.safecpp"
+    },
+    "match-arrow": {
+      "match": "=>",
+      "name": "keyword.operator.arrow.safecpp"
+    },
+    "borrow-lifetime": {
+      "match": "(\\^)(/)(static|_|[A-Za-z_]\\w*)",
+      "captures": {
+        "1": { "name": "keyword.operator.borrow.safecpp" },
+        "2": { "name": "punctuation.definition.lifetime.safecpp" },
+        "3": { "name": "storage.modifier.lifetime.safecpp" }
+      }
+    },
+    "lifetime-params": {
+      "match": "(?<=[\\w>])(/)(\\([^()]*\\))(?=\\s*\\()",
+      "captures": {
+        "1": { "name": "punctuation.definition.lifetime.safecpp" },
+        "2": { "name": "storage.modifier.lifetime.safecpp" }
+      }
+    },
+    "borrow": {
+      "match": "\\^(?!=)",
+      "name": "keyword.operator.borrow.safecpp"
+    }
+  }
+}
