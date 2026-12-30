@@ -29,6 +29,52 @@ build/bin/clang-tidy -checks='-*,safecxx-mark-safe,safecxx-param-to-borrow' -fix
 The compiler's own errors carry fix-its as well: introducing a lifetime
 parameter, adding an outlives clause, wrapping an operation in `unsafe { }`.
 
+## The whole migration in one command
+
+The checks and the compiler's fix-its depend on each other: a parameter can
+be rewritten only once its calls resolve, and some fix-its appear only after
+others are applied. `clang/utils/safecxx-migrate/safecxx_migrate.py`, in the
+compiler's repository, runs them in the order that works and repeats each
+stage until it changes nothing:
+
+```sh
+python3 safecxx_migrate.py -p build
+```
+
+```text
+  1. parameters to borrows, pass 1: 575 fixes applied
+  1. parameters to borrows, pass 2: 163 fixes applied
+  ...
+  2. mark functions safe: 991 fixes applied
+  3. compiler fix-its, pass 1: 258 fixes applied
+  3. compiler fix-its, pass 2: 122 fixes applied
+  ...
+
+  2435 fixes applied in all
+
+  left for a person: 2526 errors in 49 files
+      796  dereferencing a pointer is unsafe in a safe context
+      587  calling '...', which is not '...', is unsafe in a safe context
+      ...
+```
+
+It rewrites files in place, so it refuses to run on files with uncommitted
+changes. Only code with `#feature on safety` is changed; `--add-feature`
+adds the directive to the source files that lack it. For a few files without
+a `compile_commands.json`, give the compiler flags after `--`:
+
+```sh
+python3 safecxx_migrate.py src/a.cpp -- -std=c++20 -Iinclude
+```
+
+A pass takes about as long as compiling the project on one core, because the
+files are done in turn so that a shared header is fixed once.
+
+What it leaves is the work that needs judgement: calls to functions that
+aren't safe yet, pointers that own memory, `std` types to replace with std2
+ones. Every `unsafe { }` it adds is code the compiler doesn't check: narrow
+it, or give it a `// SAFETY:` comment.
+
 ## How much is safe: the progress report
 
 `clang/utils/safecxx-progress/safecxx_progress.py`, in the compiler's

@@ -24,9 +24,9 @@ built from the fork, so they understand the dialect.
 ## 1. Get the compiler
 
 **From a release.** Packages are published on the
-[releases page](https://github.com/safecpp/llvm-project/releases). If there
-is one for your platform, download it, unpack it anywhere, and put its `bin`
-directory first on your `PATH`:
+[releases page](https://github.com/safecpp/llvm-project/releases) for Linux
+and Windows on x86-64. Download the one for your platform, unpack it
+anywhere, and put its `bin` directory first on your `PATH`. On Linux:
 
 ```sh
 tar -xf safecxx-clang-VERSION-linux-x86_64.tar.xz
@@ -41,6 +41,22 @@ first, as you would for any Clang. std2 needs a C++ library that has
 libc++. On an older system, `#include <std2.h>` stops with "'format' file
 not found". The sanitizer runtimes are not in the
 package.
+
+On Windows, unpack `safecxx-clang-VERSION-windows-x86_64.zip` and run the
+compiler from a Visual Studio 2022 "x64 Native Tools" command prompt, since
+it uses Microsoft's C++ library and linker:
+
+```bat
+set PATH=C:\path\to\safecxx-clang-VERSION-windows-x86_64\bin;%PATH%
+clang++ --version
+```
+
+:::caution[Windows is much less tested]
+Linux is where the compiler is developed and its test suite runs. On
+Windows each release is checked by compiling and running one program and by
+the borrow checker rejecting another; the test suite has not been run
+there. Expect faults that Linux doesn't have, and please report them.
+:::
 
 **From source.** If there is no package for your platform, or you want the
 sanitizers, [build the compiler](/guides/install/). It takes a while and a
@@ -131,15 +147,18 @@ best place to start.
    change meaning and need small fixes, most of which the compiler's fix-its
    supply. Build and run the tests.
 
-2. **Let clang-tidy do the mechanical part.**
+2. **Let the tools do the mechanical part.** Commit first, then run
+   [`safecxx_migrate.py`](/guides/tools/#the-whole-migration-in-one-command),
+   from the compiler's repository:
 
    ```sh
-   clang-tidy -checks='-*,safecxx-mark-safe,safecxx-param-to-borrow' -fix \
-     -p build src/parser.cpp
+   python3 safecxx_migrate.py -p build src/parser.cpp
    ```
 
    It turns reference and pointer parameters into borrows, with their call
-   sites, and adds `safe` to the functions.
+   sites, adds `safe` to the functions, applies the compiler's fix-its, and
+   repeats until nothing more changes. Then it lists the errors that are
+   left. Read the diff before going on.
 
 3. **Fix what the compiler reports, leaves first.** Start with the functions
    that call nothing else of yours. Each error names an operation to
@@ -161,8 +180,8 @@ best place to start.
    unsafe { x = p[i]; }
    ```
 
-5. **Move on to the next file.** Run clang-tidy again as you go: each change
-   lets more functions qualify.
+5. **Move on to the next file.** Run `safecxx_migrate.py` again as you go:
+   each change lets more functions qualify.
 
 If other compilers must still build the code, the macros in
 `<safecxx_compat.h>` expand to `safe` and `unsafe` here and to nothing

@@ -10,7 +10,10 @@ don't rely on it for security.
   accepts may still have a memory-safety bug it should have caught.
 - **Still changing.** Syntax and std2 can change between versions without
   notice.
-- **One platform.** Only Linux on x86-64 is built and tested.
+- **Mostly one platform.** Linux on x86-64 is where it is developed and
+  tested. Windows on x86-64 is built and released, but much less tested:
+  each release compiles and runs one program there, and the test suite has
+  not been run on it.
 - **Not tuned.** Generated code is checked for correctness, not measured for
   speed.
 
