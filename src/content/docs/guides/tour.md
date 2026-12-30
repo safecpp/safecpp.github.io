@@ -22,6 +22,17 @@ or doing arithmetic on a raw pointer, calling a function not declared `safe`,
 reading a union member, naming a mutable global, `delete`, `throw`, `try` and
 inline assembly. Borrow checking applies inside `unsafe` blocks too.
 
+Every `unsafe` says why it is sound, in a comment that starts with
+`SAFETY:` on the lines immediately above it, as in Rust:
+
+```cpp
+// SAFETY: p comes from v.data(), and i < v.size() was checked above.
+unsafe { x = p[i]; }
+```
+
+The comment states what makes the operation valid here, not what it does. A
+reviewer reads these comments to check the code the compiler can't.
+
 ## Ownership: `rel`, `cpy` and `drp`
 
 Moves are destructive, as in Rust: after `rel x`, `x` can't be used until it

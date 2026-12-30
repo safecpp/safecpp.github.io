@@ -29,6 +29,35 @@ build/bin/clang-tidy -checks='-*,safecxx-mark-safe,safecxx-param-to-borrow' -fix
 The compiler's own errors carry fix-its as well: introducing a lifetime
 parameter, adding an outlives clause, wrapping an operation in `unsafe { }`.
 
+## How much is safe: the progress report
+
+`clang/utils/safecxx-progress/safecxx_progress.py`, in the compiler's
+repository, says how far a code base has come. It compiles every file of a
+`compile_commands.json` and adds up what the compiler found:
+
+```sh
+python3 safecxx_progress.py -p build
+```
+
+```text
+  functions                           count  share    lines  share
+    safe                                579  64.3%     7192  77.8%
+    feature on, not yet safe            322  35.7%     2049  22.2%
+    feature off                           0   0.0%        0   0.0%
+
+  unsafe blocks                         263   (289 lines)
+  lines the compiler checks            6903  74.7%
+  safe functions portable to Rust       505 of 579
+```
+
+It also gives the numbers for each directory and lists the largest functions
+that aren't safe yet, which are the ones to do next. `--fail-under 60` makes
+it fail when the share of safe functions drops below 60%, for a build that
+must not go backwards, and `--json` writes the numbers to a file.
+
+The numbers measure conversion, not safety: what is inside an `unsafe` block
+is not checked, however large the share of safe functions.
+
 ## clang-format
 
 clang-format knows the new syntax after a `#feature on safety` line: borrows

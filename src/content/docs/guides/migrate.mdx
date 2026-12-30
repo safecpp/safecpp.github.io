@@ -191,7 +191,7 @@ spelling changes: `const T^` is `&T`, `std2::vector` is `Vec`, `expected` is
    | `std::move(x)` | `rel x` |
    | exceptions | `std2::expected` and `return?` |
    | a class hierarchy or `std::variant` | `choice` and `match`, or interfaces |
-   | a pointer that must stay | an `unsafe { }` block with a comment saying why it is sound |
+   | a pointer that must stay | an `unsafe { }` block with a `// SAFETY:` comment immediately above it saying why it is sound |
 
    The [examples](/guides/examples/) show the std2 equivalent of each part of
    the standard library. A borrow error points at a real aliasing problem:

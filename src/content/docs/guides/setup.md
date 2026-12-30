@@ -150,8 +150,13 @@ best place to start.
    functions directly, so callers don't change. Where safe code meets `std`
    types, convert once at the edge with
    [`from_std` and `to_std`](/std2/interop/). Operations that can't be
-   checked go in a small `unsafe { }` block with a comment that says why it
-   is sound.
+   checked go in a small `unsafe { }` block, with a comment immediately
+   above it that starts `SAFETY:` and says why it is sound:
+
+   ```cpp
+   // SAFETY: p comes from v.data(), and i < v.size() was checked above.
+   unsafe { x = p[i]; }
+   ```
 
 5. **Move on to the next file.** Run clang-tidy again as you go: each change
    lets more functions qualify.
