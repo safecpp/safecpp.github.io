@@ -149,10 +149,11 @@ best place to start.
 
 2. **Let the tools do the mechanical part.** Commit first, then run
    [`safecxx_migrate.py`](/guides/tools/#the-whole-migration-in-one-command),
-   from the compiler's repository:
+   which is in the package:
 
    ```sh
-   python3 safecxx_migrate.py -p build src/parser.cpp
+   python3 /path/to/package/share/safecxx/safecxx-migrate/safecxx_migrate.py \
+     -p build src/parser.cpp
    ```
 
    It turns reference and pointer parameters into borrows, with their call
@@ -160,9 +161,13 @@ best place to start.
    repeats until nothing more changes. Then it lists the errors that are
    left. Read the diff before going on.
 
-   The script is a work in progress. It is in a release package from
-   version 0.1.1, under `share/safecxx/safecxx-migrate/`. With a 0.1.0
-   package, run the two clang-tidy checks directly:
+   What it produces compiles sooner than it is safe: wherever a function
+   does something the compiler can't check, the tool puts that statement in
+   an `unsafe { }` block. A file of pointer-heavy code comes out with many
+   of them. They are the list of work for the next step, not the result.
+
+   The script is a work in progress, and new in version 0.1.1. With a
+   0.1.0 package, run the two clang-tidy checks directly:
 
    ```sh
    clang-tidy -checks='-*,safecxx-param-to-borrow,safecxx-mark-safe' \
@@ -176,6 +181,13 @@ best place to start.
    yet, take its `safe` off again and come back to it. A borrow error points
    at a real aliasing problem: restructure the code, don't reach for
    `unsafe`.
+
+   Then go through the `unsafe` blocks the tool added.
+   [`safecxx_unsafe_audit.py`](/guides/tools/#what-isnt-checked-the-unsafe-audit)
+   lists them with what each one holds, and adds up the causes: a raw
+   pointer to turn into a borrow, a `std` type to replace with its std2
+   one, a function of yours to make `safe`. Each one you remove is code the
+   compiler now checks.
 
 4. **Keep the boundary ordinary.** The rest of the program calls safe
    functions directly, so callers don't change. Where safe code meets `std`

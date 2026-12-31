@@ -10,7 +10,7 @@ proof, and there is no machine-checked one yet.
 
 | Suite | Size | What it checks |
 |---|---|---|
-| Safe C++ | 1,036 tests, none failing (13 don't apply to this setup) | Every language feature, and std2 |
+| Safe C++ | 1,064 tests, none failing (2 don't apply to this setup) | Every language feature, and std2 |
 | Clang's own | About 24,000 tests; one fails, on how the driver reads the environment | Ordinary C++ still works |
 | The original proposal's | 105 tests, run unmodified | The design is the proposal's |
 | Rust's compiler | 209 tests, translated | Each is accepted or rejected as rustc does |

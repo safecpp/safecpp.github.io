@@ -31,8 +31,8 @@ export default defineConfig({
         {
           label: 'Start here',
           items: [
-            'guides/install',
             'guides/setup',
+            'guides/install',
             'guides/tour',
             'playground',
             'guides/examples',

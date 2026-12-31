@@ -18,4 +18,7 @@ details. None of it is a proof.
 
 The project has a Claude Code plugin that teaches an agent the language and
 std2, compiles each Safe C++ file the agent edits, and gives it the errors.
-It is in `claude-plugin/` in the project's repository.
+It is the [agent skill](https://github.com/safecpp/safecxx-agent-skill),
+which other coding agents can use as well.
+[Set up your environment](/guides/setup/#4-connect-your-ai-coding-agent)
+says how to install it.

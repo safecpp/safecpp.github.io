@@ -120,6 +120,13 @@ C++17 file can't include a header that has `#feature on safety`, borrows,
 `safe` or `<std2.h>` in it. Give it a header of ordinary declarations, with
 the safe code behind them.
 
+### Does it run on Windows?
+
+Yes, with less testing behind it. There are packages for Linux and Windows
+on x86-64. Linux is where the compiler is developed and where its test suite
+runs; on Windows each release is checked by compiling and running one
+program. [Status](/status/) says more.
+
 ### Why a fork and not a plugin?
 
 The language needs new syntax and new types, which a Clang plugin can't add.

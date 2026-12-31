@@ -1,11 +1,11 @@
 ---
-title: Install
+title: Build from source
 description: Build the Safe C++ compiler from source and compile a first program.
 ---
 
 Packages for Linux and Windows on x86-64 are on the
 [releases page](https://github.com/safecpp/llvm-project/releases), and
-[Set up a project](/guides/setup/) says how to use one. This page builds the
+[Set up your environment](/guides/setup/) says how to use one. This page builds the
 compiler from source, which you need for the sanitizers or another platform.
 The commands are for Linux, the platform the compiler is developed and
 tested on.
