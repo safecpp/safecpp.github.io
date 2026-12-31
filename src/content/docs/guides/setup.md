@@ -160,6 +160,15 @@ best place to start.
    repeats until nothing more changes. Then it lists the errors that are
    left. Read the diff before going on.
 
+   The script is a work in progress and needs a compiler built from the
+   current source. With a 0.1.0 package, run the two clang-tidy checks
+   directly:
+
+   ```sh
+   clang-tidy -checks='-*,safecxx-param-to-borrow,safecxx-mark-safe' \
+     -fix-errors -fix-notes -p build src/parser.cpp
+   ```
+
 3. **Fix what the compiler reports, leaves first.** Start with the functions
    that call nothing else of yours. Each error names an operation to
    rewrite: a borrow for a pointer, `std2::vector` for `std::vector`,

@@ -33,6 +33,12 @@ unsafe region: `unsafe { }` around a statement, `if (unsafe cond)`, or
 
 ## The whole migration in one command
 
+:::caution[Work in progress]
+This script is new and has been run on a handful of libraries. Expect rough
+edges, and commit your work before running it. It needs a compiler built
+from the current source: the 0.1.0 packages are older than it.
+:::
+
 The checks and the compiler's fix-its depend on each other: a parameter can
 be rewritten only once its calls resolve, and some fix-its appear only after
 others are applied. `clang/utils/safecxx-migrate/safecxx_migrate.py`, in the
@@ -88,6 +94,11 @@ progress report below counts them, and the unsafe audit lists them.
 
 ## How much is safe: the progress report
 
+:::caution[Work in progress]
+This script is new and has been run on a handful of libraries. Expect rough
+edges.
+:::
+
 `clang/utils/safecxx-progress/safecxx_progress.py`, in the compiler's
 repository, says how far a code base has come. It compiles every file of a
 `compile_commands.json` and adds up what the compiler found:
@@ -116,6 +127,12 @@ The numbers measure conversion, not safety: what is inside an `unsafe` block
 is not checked, however large the share of safe functions.
 
 ## What isn't checked: the unsafe audit
+
+:::caution[Work in progress]
+This script is new and has been run on a handful of libraries. Expect rough
+edges, and commit your work before running it. It needs a compiler built
+from the current source: the 0.1.0 packages are older than it.
+:::
 
 Every `unsafe` is code the compiler doesn't check, so a code base needs a
 list of them. `clang/utils/safecxx-unsafe-audit/safecxx_unsafe_audit.py`, in
