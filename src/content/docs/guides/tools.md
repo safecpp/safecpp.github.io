@@ -84,7 +84,7 @@ The run turns errors into unsafe regions; it doesn't make the code safe.
 Every `unsafe` it adds is code the compiler doesn't check, and there are
 many: about 1,700 in leveldb's 39 files. Narrow each one or rewrite the code
 so it isn't needed, and give those that stay a `// SAFETY:` comment. The
-progress report below counts them.
+progress report below counts them, and the unsafe audit lists them.
 
 ## How much is safe: the progress report
 
@@ -114,6 +114,41 @@ must not go backwards, and `--json` writes the numbers to a file.
 
 The numbers measure conversion, not safety: what is inside an `unsafe` block
 is not checked, however large the share of safe functions.
+
+## What isn't checked: the unsafe audit
+
+Every `unsafe` is code the compiler doesn't check, so a code base needs a
+list of them. `clang/utils/safecxx-unsafe-audit/safecxx_unsafe_audit.py`, in
+the compiler's repository, lists each unsafe block, condition,
+mem-initializer and match arm with the function it is in and the reason
+given for it: the comment that starts `SAFETY:` on the lines immediately
+above.
+
+```sh
+python3 safecxx_unsafe_audit.py -p build
+```
+
+```text
+src/buffer.cpp
+     26  block, in Buffer::read
+         unsafe { return *p; }
+         SAFETY: the caller passes a pointer to a live int.
+     32  block, in Buffer::sum
+         unsafe { total = *p; }
+         no SAFETY comment
+
+  unsafe regions                 7   (10 lines)
+  with a SAFETY comment          5   71.4%
+  without one                    2
+```
+
+`--missing` lists only the regions without a reason, `--markdown` writes a
+checklist for a review, and `--fail-undocumented` fails a build that has a
+region without one.
+
+The list says where the unchecked code is and what was claimed for it, not
+whether the claim is true. Reading each reason against its code is the
+review.
 
 ## clang-format
 
