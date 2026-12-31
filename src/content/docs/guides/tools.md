@@ -132,15 +132,29 @@ python3 safecxx_unsafe_audit.py -p build
 src/buffer.cpp
      26  block, in Buffer::read
          unsafe { return *p; }
+         holds: pointer dereference
          SAFETY: the caller passes a pointer to a live int.
      32  block, in Buffer::sum
-         unsafe { total = *p; }
+         unsafe { total = legacy(total); }
+         holds: call to legacy
          no SAFETY comment
 
   unsafe regions                 7   (10 lines)
   with a SAFETY comment          5   71.4%
   without one                    2
+
+  what the regions are needed for           regions   only that
+    raw pointer                                   5          5
+    call into the project                         1          1
+    call outside the project                      1          1
 ```
+
+It also says what each region holds that needs the `unsafe`, and adds that
+up: raw pointers, legacy references, calls of the project's own functions
+that aren't `safe` yet, and calls outside the project such as into the
+standard library. With the lists of the functions most regions call, that
+says what to change next to have fewer regions: make a function `safe`,
+turn a pointer into a borrow, or move a type to std2.
 
 `--missing` lists only the regions without a reason, `--markdown` writes a
 checklist for a review, and `--fail-undocumented` fails a build that has a
