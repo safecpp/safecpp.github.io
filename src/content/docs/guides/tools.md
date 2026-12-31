@@ -27,7 +27,9 @@ build/bin/clang-tidy -checks='-*,safecxx-mark-safe,safecxx-param-to-borrow' -fix
 ```
 
 The compiler's own errors carry fix-its as well: introducing a lifetime
-parameter, adding an outlives clause, wrapping an operation in `unsafe { }`.
+parameter, adding an outlives clause, putting an unsafe operation in an
+unsafe region: `unsafe { }` around a statement, `if (unsafe cond)`, or
+`: unsafe m(expr)` in a constructor.
 
 ## The whole migration in one command
 
@@ -42,20 +44,20 @@ python3 safecxx_migrate.py -p build
 ```
 
 ```text
-  1. parameters to borrows, pass 1: 1111 fixes applied (39 files run)
-  1. parameters to borrows, pass 2: 132 fixes applied (38 files run)
-  1. parameters to borrows, pass 3: 5 fixes applied (26 files run)
-  1. parameters to borrows, pass 4: 0 fixes applied (4 files run)
-  2. mark functions safe: 1104 fixes applied (39 files run)
-  3. compiler fix-its, pass 1: 2487 fixes applied (39 files run)
-  3. compiler fix-its, pass 2: 5 fixes applied (36 files run)
-  3. compiler fix-its, pass 3: 0 fixes applied (2 files run)
+  1. parameters to borrows, pass 1: 943 fixes applied (39 files run)
+  1. parameters to borrows, pass 2: 62 fixes applied (38 files run)
+  1. parameters to borrows, pass 3: 2 fixes applied (36 files run)
+  1. parameters to borrows, pass 4: 0 fixes applied (6 files run)
+  2. mark functions safe: 579 fixes applied (39 files run)
+  3. compiler fix-its, pass 1: 1714 fixes applied (39 files run)
+  3. compiler fix-its, pass 2: 12 fixes applied (38 files run)
+  3. compiler fix-its, pass 3: 0 fixes applied (6 files run)
 
-  4844 fixes applied in all
+  3312 fixes applied in all
 
-  left for a person: 830 errors in 49 files
-      278  dereferencing a pointer is unsafe in a safe context
-      227  calling '...', which is not '...', is unsafe in a safe context
+  left for a person: 279 errors in 42 files
+       50  calling '...', which is not '...', is unsafe in a safe context
+       40  cannot initialize a parameter of type '...' with an lvalue of type '...'
       ...
 ```
 
@@ -72,12 +74,17 @@ The files are done in turn, so that a shared header is fixed once, and a
 pass leaves out the files nothing has changed for. `-j 16` runs sixteen
 clang-tidy processes at once and applies their fixes together; it needs the
 Python module `yaml`. On leveldb, 39 files, the run takes 27 seconds with it
-and under four minutes without.
+and about four minutes without.
 
 What it leaves is the work that needs judgement: calls to functions that
 aren't safe yet, pointers that own memory, `std` types to replace with std2
-ones. Every `unsafe { }` it adds is code the compiler doesn't check: narrow
-it, or give it a `// SAFETY:` comment.
+ones.
+
+The run turns errors into unsafe regions; it doesn't make the code safe.
+Every `unsafe` it adds is code the compiler doesn't check, and there are
+many: about 1,700 in leveldb's 39 files. Narrow each one or rewrite the code
+so it isn't needed, and give those that stay a `// SAFETY:` comment. The
+progress report below counts them.
 
 ## How much is safe: the progress report
 
