@@ -17,6 +17,27 @@ proof, and there is no machine-checked one yet.
 | Rust's standard library | 45 files, translated | std2 behaves as Rust's `std` does |
 | NIST Juliet | 44 known bugs | Double free, use after free, uninitialized reads and returned stack addresses are all rejected |
 
+The Safe C++ suite, with the translated Rust and Juliet tests, is public:
+[safecpp/safecxx-tests](https://github.com/safecpp/safecxx-tests).
+
+### Run the tests yourself
+
+You need a compiler [package](/guides/setup/#1-get-the-compiler), Python, and
+LLVM's `FileCheck` and `split-file`, which your distribution's LLVM tools
+have.
+
+```sh
+git clone https://github.com/safecpp/safecxx-tests.git
+cd safecxx-tests
+pip install lit pyyaml
+lit -v --param safecxx=/path/to/package/bin/clang .
+```
+
+With release 0.1.1 on Linux, 788 tests pass and none fail. Another 189 are
+skipped, nearly all because the packages leave out the sanitizer runtimes.
+The suite was written on Linux and has not passed on Windows. The
+repository's README has the details.
+
 ## Checks against Rust's tools
 
 - **rustc.** Random programs are written in both languages. One that Safe C++

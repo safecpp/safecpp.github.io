@@ -64,6 +64,8 @@ lot of memory.
 
 Then compile the [first program](/guides/install/#your-first-program) to see
 that it works.
+To check it more thoroughly, run the
+[test suite](/evidence/#run-the-tests-yourself) against it.
 
 ## 2. Build your project with it
 
