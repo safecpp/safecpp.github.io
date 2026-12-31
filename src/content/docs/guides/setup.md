@@ -160,9 +160,9 @@ best place to start.
    repeats until nothing more changes. Then it lists the errors that are
    left. Read the diff before going on.
 
-   The script is a work in progress and needs a compiler built from the
-   current source. With a 0.1.0 package, run the two clang-tidy checks
-   directly:
+   The script is a work in progress. It is in a release package from
+   version 0.1.1, under `share/safecxx/safecxx-migrate/`. With a 0.1.0
+   package, run the two clang-tidy checks directly:
 
    ```sh
    clang-tidy -checks='-*,safecxx-param-to-borrow,safecxx-mark-safe' \

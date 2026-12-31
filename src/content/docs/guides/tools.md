@@ -5,6 +5,11 @@ description: clangd, clang-tidy, clang-format and the Rust adapter kit for Safe 
 
 The fork builds the usual Clang tools, and they understand the dialect.
 
+The Python scripts on this page are in a release package from version 0.1.1,
+under `share/safecxx/`, where they find the package's compiler by
+themselves. They are also in the compiler's repository, under `clang/utils/`,
+and there they use the compiler in `$SAFECXX_BIN` or on `PATH`.
+
 ## clangd
 
 clangd from this build parses `#feature on safety` files and reports the
@@ -35,8 +40,9 @@ unsafe region: `unsafe { }` around a statement, `if (unsafe cond)`, or
 
 :::caution[Work in progress]
 This script is new and has been run on a handful of libraries. Expect rough
-edges, and commit your work before running it. It needs a compiler built
-from the current source: the 0.1.0 packages are older than it.
+edges, and commit your work before running it. It needs version 0.1.1 or
+later, or a compiler built from the current source: the 0.1.0 packages are
+older than it.
 :::
 
 The checks and the compiler's fix-its depend on each other: a parameter can
@@ -46,7 +52,7 @@ compiler's repository, runs them in the order that works and repeats each
 stage until it changes nothing:
 
 ```sh
-python3 safecxx_migrate.py -p build
+python3 share/safecxx/safecxx-migrate/safecxx_migrate.py -p build
 ```
 
 ```text
@@ -130,8 +136,9 @@ is not checked, however large the share of safe functions.
 
 :::caution[Work in progress]
 This script is new and has been run on a handful of libraries. Expect rough
-edges, and commit your work before running it. It needs a compiler built
-from the current source: the 0.1.0 packages are older than it.
+edges, and commit your work before running it. It needs version 0.1.1 or
+later, or a compiler built from the current source: the 0.1.0 packages are
+older than it.
 :::
 
 Every `unsafe` is code the compiler doesn't check, so a code base needs a
