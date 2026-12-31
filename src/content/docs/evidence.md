@@ -33,7 +33,7 @@ pip install lit pyyaml
 lit -v --param safecxx=/path/to/package/bin/clang .
 ```
 
-With release 0.1.1 on Linux, 788 tests pass and none fail. Another 189 are
+With release 0.1.1 on Linux, 799 tests pass and none fail. Another 189 are
 skipped, nearly all because the packages leave out the sanitizer runtimes.
 The suite was written on Linux and has not passed on Windows. The
 repository's README has the details.
