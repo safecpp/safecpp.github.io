@@ -743,6 +743,10 @@ for a division by zero.
 | `optional<T> checked_add(T a, T b)`, `checked_sub`, `checked_mul`, `checked_div`, `checked_rem`, `checked_neg(T a)` | The result, or `.none` if it doesn't fit in `T` or the divisor is zero | `checked_add`, ... |
 | `T wrapping_add(T a, T b)`, `wrapping_sub`, `wrapping_mul`, `wrapping_neg(T a)` | The result modulo 2 to the width of `T` | `wrapping_add`, ... |
 | `T saturating_add(T a, T b)`, `saturating_sub`, `saturating_mul` | The result, or the nearest value of `T` | `saturating_add`, ... |
+| `(T, bool) overflowing_add(T a, T b)`, `overflowing_sub`, `overflowing_mul`, `overflowing_neg(T a)`, `overflowing_abs(T a)` | The result modulo 2 to the width of `T`, and whether the exact result doesn't fit in `T` | `overflowing_add`, ... |
+| `T pow(T base, unsigned exp)` | `base` to the power `exp`; panics if it doesn't fit in `T`. Anything to the power 0 is 1 | `pow` |
+| `optional<T> checked_pow(T base, unsigned exp)`, `T wrapping_pow`, `T saturating_pow`, `(T, bool) overflowing_pow` | The power as the functions of the same prefix give a product | `checked_pow`, ... |
+| `T signum(T a)` | 1, 0 or -1: the sign of `a` | `signum` |
 | `T abs(T a)` | The absolute value; panics for the lowest value of a signed type. Also for floating-point `T` | `abs` |
 | `optional<T> checked_abs(T a)`, `make_unsigned_t<T> unsigned_abs(T a)` | The absolute value, or `.none` if it doesn't fit; the absolute value, which always fits | `checked_abs`, `unsigned_abs` |
 | `make_unsigned_t<T> gcd(T a, T b)` | The greatest common divisor of the magnitudes, 0 if both are 0 | |
@@ -754,7 +758,7 @@ These take an unsigned type and work on its bits:
 | Function | Result | Rust |
 |---|---|---|
 | `int popcount(T x)`, `countl_zero`, `countr_zero` | The number of one bits, of leading zeros, of trailing zeros | `count_ones`, `leading_zeros`, `trailing_zeros` |
-| `T rotl(T x, int count)`, `rotr` | `x` with its bits rotated | `rotate_left`, `rotate_right` |
+| `T rotl(T x, int count)`, `rotr` | `x` with its bits rotated, for signed `T` as well | `rotate_left`, `rotate_right` |
 | `bool has_single_bit(T x)` | Whether `x` is a power of two | `is_power_of_two` |
 | `T bit_floor(T x)` | The largest power of two not above `x`; 0 for 0 | |
 | `optional<T> bit_ceil(T x)` | The smallest power of two not below `x`, or `.none` if it doesn't fit | `checked_next_power_of_two` |

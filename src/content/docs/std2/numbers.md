@@ -236,6 +236,181 @@ int lowest = std::numeric_limits<int>::min();
 assert(saturating_mul(1000000, -1000000) == lowest);
 ```
 
+## Overflowing arithmetic
+
+These give two answers at once, as a tuple: the low bits of the result, as the
+wrapping functions do, and whether the exact result didn't fit. Use them to
+carry on with the wrapped value and still know that it wrapped. They never
+panic.
+
+### `overflowing_add`
+
+```cpp
+template<class T> (T, bool) overflowing_add(T a, T b) noexcept safe;
+```
+
+Returns the low bits of `a + b`, and `true` if `a + b` doesn't fit in `T`.
+
+- **Rust:** `overflowing_add`
+
+```cpp
+uint8_t a = 250;
+uint8_t b = 10;
+(uint8_t, bool) sum = overflowing_add(a, b);
+assert(sum.0 == 4);  // 260 - 256
+assert(sum.1);       // it didn't fit
+```
+
+### `overflowing_sub`
+
+```cpp
+template<class T> (T, bool) overflowing_sub(T a, T b) noexcept safe;
+```
+
+Returns the low bits of `a - b`, and `true` if `a - b` doesn't fit in `T`.
+
+- **Rust:** `overflowing_sub`
+
+```cpp
+assert(overflowing_sub(5u, 2u) == (3u, false));
+assert(overflowing_sub(0u, 1u).1);
+```
+
+### `overflowing_mul`
+
+```cpp
+template<class T> (T, bool) overflowing_mul(T a, T b) noexcept safe;
+```
+
+Returns the low bits of `a * b`, and `true` if `a * b` doesn't fit in `T`.
+
+- **Rust:** `overflowing_mul`
+
+```cpp
+assert(overflowing_mul(1000000000u, 10u) == (1410065408u, true));
+```
+
+### `overflowing_neg`
+
+```cpp
+template<class T> (T, bool) overflowing_neg(T a) noexcept safe;
+```
+
+Returns the low bits of `-a`, and `true` if `-a` doesn't fit in `T`: for the
+lowest value of a signed type, and for every unsigned value but 0.
+
+- **Rust:** `overflowing_neg`
+
+```cpp
+int lowest = std::numeric_limits<int>::min();
+assert(overflowing_neg(5) == (-5, false));
+assert(overflowing_neg(lowest) == (lowest, true));
+```
+
+### `overflowing_abs`
+
+```cpp
+template<class T> (T, bool) overflowing_abs(T a) noexcept safe;
+```
+
+Returns the absolute value and `false`. For the lowest value of a signed type,
+whose absolute value doesn't fit, it returns that value and `true`.
+
+- **Rust:** `overflowing_abs`
+
+```cpp
+int lowest = std::numeric_limits<int>::min();
+assert(overflowing_abs(-10) == (10, false));
+assert(overflowing_abs(lowest) == (lowest, true));
+```
+
+## Powers
+
+The exponent is an `unsigned`. Anything to the power 0 is 1, 0 included.
+
+### `pow`
+
+```cpp
+template<class T> T pow(T base, unsigned exp) safe;
+```
+
+Returns `base` multiplied by itself `exp` times. `T` is an integer type. It
+panics if the result doesn't fit in `T`.
+
+- **Rust:** `pow`
+
+```cpp
+assert(pow(2, 10) == 1024);
+assert(pow(-3, 3) == -27);
+assert(pow(7, 0) == 1);
+```
+
+### `checked_pow`
+
+```cpp
+template<class T> optional<T> checked_pow(T base, unsigned exp) noexcept safe;
+```
+
+Returns the power, or `.none` if it doesn't fit in `T`.
+
+- **Rust:** `checked_pow`
+
+```cpp
+uint8_t three = 3;
+assert(checked_pow(three, 5).or_panic() == 243);
+assert(checked_pow(three, 6).is_none());  // 729
+```
+
+### `wrapping_pow`
+
+```cpp
+template<class T> T wrapping_pow(T base, unsigned exp) noexcept safe;
+```
+
+Returns the low bits of the power.
+
+- **Rust:** `wrapping_pow`
+
+```cpp
+uint8_t three = 3;
+assert(wrapping_pow(three, 6) == 217);  // 729 - 2 * 256
+```
+
+### `saturating_pow`
+
+```cpp
+template<class T> T saturating_pow(T base, unsigned exp) noexcept safe;
+```
+
+Returns the power, or the nearest value of `T` if it doesn't fit: the lowest
+value for a negative base and an odd exponent, the highest otherwise.
+
+- **Rust:** `saturating_pow`
+
+```cpp
+int highest = std::numeric_limits<int>::max();
+int lowest = std::numeric_limits<int>::min();
+assert(saturating_pow(10, 20) == highest);
+assert(saturating_pow(-10, 21) == lowest);
+```
+
+### `overflowing_pow`
+
+```cpp
+template<class T> (T, bool) overflowing_pow(T base, unsigned exp) noexcept safe;
+```
+
+Returns the low bits of the power, and `true` if the power doesn't fit in `T`.
+
+- **Rust:** `overflowing_pow`
+
+```cpp
+uint8_t three = 3;
+(uint8_t, bool) power = overflowing_pow(three, 6);
+assert(power.0 == 217);
+assert(power.1);
+```
+
 ## Other arithmetic
 
 ### `abs`
@@ -288,6 +463,23 @@ always fits.
 int lowest = std::numeric_limits<int>::min();
 assert(unsigned_abs(-5) == 5u);
 assert(unsigned_abs(lowest) == 2147483648u);
+```
+
+### `signum`
+
+```cpp
+template<class T> T signum(T a) noexcept safe;
+```
+
+Returns 1 for a number above zero, 0 for zero and -1 for one below zero.
+Rust's `is_positive` and `is_negative` are `a > 0` and `a < 0`.
+
+- **Rust:** `signum`
+
+```cpp
+assert(signum(42) == 1);
+assert(signum(0) == 0);
+assert(signum(-42) == -1);
 ```
 
 ### `gcd`
@@ -395,6 +587,7 @@ template<class T> T rotl(T x, int count) noexcept safe;
 Moves the bits to the left by `count` places. Those that leave at the top come
 back at the bottom. Any count works: a negative one moves to the right, and one
 larger than the width goes round more than once.
+A signed number is rotated as its bits, the sign bit like any other.
 
 - **Rust:** `rotate_left`
 
