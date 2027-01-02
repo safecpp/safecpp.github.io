@@ -42,9 +42,10 @@ libc++. On an older system, `#include <std2.h>` stops with "'format' file
 not found". The sanitizer runtimes are not in the
 package.
 
-On Windows, unpack `safecxx-clang-VERSION-windows-x86_64.zip` and run the
-compiler from a Visual Studio 2022 "x64 Native Tools" command prompt, since
-it uses Microsoft's C++ library and linker:
+On Windows, unpack `safecxx-clang-VERSION-windows-x86_64.7z` with
+[7-Zip](https://www.7-zip.org/) or Windows 11's File Explorer (versions up to
+0.1.1 are a `.zip`), and run the compiler from a Visual Studio 2022 "x64
+Native Tools" command prompt, since it uses Microsoft's C++ library and linker:
 
 ```bat
 set PATH=C:\path\to\safecxx-clang-VERSION-windows-x86_64\bin;%PATH%

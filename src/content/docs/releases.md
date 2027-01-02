@@ -57,6 +57,8 @@ first. The packages of every release are on [GitHub](https://github.com/safecpp/
   so a file with more than 20 errors is counted in full.
 - `FileCheck` and `split-file` are in the packages: a package and lit are
   all the Safe C++ test suite needs.
+- The Windows package is a `.7z` archive, which is much smaller than the
+  `.zip` was. Unpack it with 7-Zip or Windows 11's File Explorer.
 - `-Xclang -fsafecxx-constexpr-trace=<file>` writes a line to the file for
   each function that a constant expression called.
 
