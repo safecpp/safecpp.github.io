@@ -6,6 +6,7 @@
   "ignorePaths": [
     "src/content/docs/reference/**",
     "src/content/docs/std2/**",
+    "src/content/docs/releases.md",
     "node_modules/**",
     "dist/**"
   ],

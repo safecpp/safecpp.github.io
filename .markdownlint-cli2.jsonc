@@ -1,5 +1,6 @@
-// Markdown lint for the site's pages. Those under reference/ and std2/ are copied
-// from the project by sync-docs.py; fix those in the project, not here.
+// Markdown lint for the site's pages. Those under reference/ and std2/, and
+// releases.md, are copied from the project by sync-docs.py; fix those in the
+// project, not here.
 {
   "config": {
     "default": true,
@@ -24,6 +25,7 @@
   "ignores": [
     "src/content/docs/reference/**",
     "src/content/docs/std2/**",
+    "src/content/docs/releases.md",
     "node_modules/**",
     "dist/**"
   ]

@@ -10,6 +10,9 @@ Usage: python3 sync-docs.py [PROJECT_DIR]   (default: the directory above this o
 - spec/std2.md -> src/content/docs/reference/std2.md
 - spec/std2-guide/*.md, with the examples in test/docs/std2/*.cpp
   -> src/content/docs/std2/
+- llvm-project/SAFECXX_CHANGELOG.md -> src/content/docs/releases.md
+  The text before the first version is replaced by the page's own, and each
+  version gets a link to its packages.
 """
 import pathlib
 import re
@@ -148,9 +151,38 @@ def sync_guide():
         (GUIDE_OUT / path.name).write_text(page, encoding="utf-8")
 
 
+RELEASES = "https://github.com/safecpp/llvm-project/releases"
+
+
+def sync_releases():
+    """The changelog's sections, one per version under a '## VERSION' heading.
+    What comes before the first of them is addressed to whoever makes a
+    release, so the page has an introduction of its own."""
+    path = SRC / "llvm-project" / "SAFECXX_CHANGELOG.md"
+    text = path.read_text(encoding="utf-8")
+    start = re.search(r"^## ", text, flags=re.MULTILINE)
+    if not start:
+        sys.exit(f"{path}: no '## VERSION' heading")
+
+    def packages(match):
+        return f"{match[0]}\n\n[Packages of {match[1]}]({RELEASES}/tag/safecxx-v{match[1]})"
+
+    body = re.sub(r"^## (\S+)$", packages, text[start.start() :], flags=re.MULTILINE)
+    page = front_matter(
+        "Releases",
+        "What changed in each release of the Safe C++ compiler and its tools.",
+    ) + (
+        "What changed in each release of the Safe C++ compiler and its tools, newest\n"
+        f"first. The packages of every release are on [GitHub]({RELEASES});\n"
+        "[Set up your environment](/guides/setup/) says how to use one.\n\n"
+    )
+    (OUT.parent / "releases.md").write_text(page + body, encoding="utf-8")
+
+
 OUT.mkdir(parents=True, exist_ok=True)
 sync_spec()
 sync_mapping()
 sync_std2()
 sync_guide()
-print(f"synced spec, Rust mapping and std2 pages from {SRC}")
+sync_releases()
+print(f"synced spec, Rust mapping, std2 and releases pages from {SRC}")

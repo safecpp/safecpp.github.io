@@ -117,7 +117,7 @@ export default defineConfig({
         },
         {
           label: 'Project',
-          items: ['status', 'faq', 'evidence', 'ai'],
+          items: ['status', 'releases', 'faq', 'evidence', 'ai'],
         },
       ],
     }),

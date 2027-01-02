@@ -33,6 +33,7 @@ the URL. The sidebar is set in `astro.config.mjs`.
 | `reference/std2.md` | Generated from the project's `spec/std2.md` |
 | `reference/rust-mapping.md` | Generated from the project's `RUST_MAPPING.md` |
 | `std2/*.md` | Generated from the project's `spec/std2-guide/`, with the examples of `test/docs/std2/` |
+| `releases.md` | Generated from the fork's `SAFECXX_CHANGELOG.md` |
 | `evidence.md` | Test suites, corpora, cross-checks, ported libraries |
 | `testing.md` | How it is tested: the suites, Circle and Rust as oracles, std2's origin and tests |
 | `ai.md` | How an AI coding agent was used to build the project |
@@ -56,7 +57,7 @@ The generated pages are edited in the project, not here. Refresh them with
 
 `npm run format` applies Biome's fixes and markdownlint's fixable rules.
 
-The generated pages under `reference/` and `std2/` are skipped by the linters; fix
+The generated pages (`reference/`, `std2/` and `releases.md`) are skipped by the linters; fix
 them in the project's sources and run `npm run sync-docs`.
 
 CI: `.github/workflows/checks.yml` runs `lint`, `typecheck` and `build` on
