@@ -35,7 +35,9 @@ first. The packages of every release are on [GitHub](https://github.com/safecpp/
   `overflowing_abs`, which return the wrapped value and whether the exact
   result didn't fit; `pow`, which panics when the result doesn't fit, with
   `checked_pow`, `wrapping_pow`, `saturating_pow` and `overflowing_pow`;
-  `signum`; and `rotl` and `rotr` for signed integers.
+  `signum`; and `rotl` and `rotr` for signed integers. The exponent of `pow`
+  can be of any integer type, and `pow(2, 10)` after `using namespace std2`
+  is this function also in a file that includes `<cmath>`.
 - A std2 panic in a constant expression is reported as a call of
   `panic_in_constant_expression`, with the message of the panic in a note.
 

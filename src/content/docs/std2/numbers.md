@@ -326,27 +326,31 @@ assert(overflowing_abs(lowest) == (lowest, true));
 
 ## Powers
 
-The exponent is an `unsigned`. Anything to the power 0 is 1, 0 included.
+The exponent is an `unsigned`, and for `pow` any integer. Anything to the
+power 0 is 1, 0 included.
 
 ### `pow`
 
 ```cpp
 template<class T> constexpr T pow(T base, unsigned exp) safe;
+template<class T> constexpr T pow(T base, int exp) safe;
+template<class T, class E> constexpr T pow(T base, E exp) safe;
 ```
 
-Returns `base` multiplied by itself `exp` times. `T` is an integer type. It
-panics if the result doesn't fit in `T`.
+Returns `base` multiplied by itself `exp` times. `T` and `E` are integer
+types. It panics if the result doesn't fit in `T`, or if `exp` is negative.
 
-Write `std2::pow` in a file that includes `<cmath>`: with some standard
-libraries a plain `pow(2, 10)` is the floating-point `pow` of `<cmath>`, even
-after `using namespace std2`.
+After `using namespace std2`, `pow(2, 10)` is this function, also in a file
+that includes `<cmath>`. With an exponent that is neither an `int` nor an
+`unsigned`, some standard libraries make the call ambiguous with the `pow` of
+`<cmath>`: write `std2::pow` there.
 
 - **Rust:** `pow`
 
 ```cpp
-assert(std2::pow(2, 10) == 1024);
-assert(std2::pow(-3, 3) == -27);
-assert(std2::pow(7, 0) == 1);
+assert(pow(2, 10) == 1024);
+assert(pow(-3, 3) == -27);
+assert(pow(7, 0) == 1);
 ```
 
 ### `checked_pow`

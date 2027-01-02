@@ -744,7 +744,7 @@ for a division by zero.
 | `T wrapping_add(T a, T b)`, `wrapping_sub`, `wrapping_mul`, `wrapping_neg(T a)` | The result modulo 2 to the width of `T` | `wrapping_add`, ... |
 | `T saturating_add(T a, T b)`, `saturating_sub`, `saturating_mul` | The result, or the nearest value of `T` | `saturating_add`, ... |
 | `(T, bool) overflowing_add(T a, T b)`, `overflowing_sub`, `overflowing_mul`, `overflowing_neg(T a)`, `overflowing_abs(T a)` | The result modulo 2 to the width of `T`, and whether the exact result doesn't fit in `T` | `overflowing_add`, ... |
-| `T pow(T base, unsigned exp)` | `base` to the power `exp`; panics if it doesn't fit in `T`. Anything to the power 0 is 1 | `pow` |
+| `T pow(T base, unsigned exp)`, `T pow(T base, int exp)`, `T pow(T base, E exp)` | `base` to the power `exp`, an integer of any type; panics if it doesn't fit in `T` or `exp` is negative. Anything to the power 0 is 1. The overload for `int` makes `pow(2, 10)` this function where the `pow` of `<cmath>` is also found | `pow` |
 | `optional<T> checked_pow(T base, unsigned exp)`, `T wrapping_pow`, `T saturating_pow`, `(T, bool) overflowing_pow` | The power as the functions of the same prefix give a product | `checked_pow`, ... |
 | `T signum(T a)` | 1, 0 or -1: the sign of `a` | `signum` |
 | `T abs(T a)` | The absolute value; panics for the lowest value of a signed type. Also for floating-point `T` | `abs` |
