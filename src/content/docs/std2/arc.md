@@ -13,8 +13,8 @@ template<class T+> class arc<T>::weak;
 Copying an `arc` makes another owner of the same value; the value itself isn't
 copied. The value is destroyed when its last owner is dropped. Use `arc` to give
 several threads one value when none of them clearly outlives the others. When they
-all end within one function, `thread::scope` with borrows is simpler. It is Rust's
-`Arc<T>` and does the job of `std::shared_ptr<T>`.
+all end within one function, `thread::scope` lets them borrow the value and no
+`arc` is needed. It is Rust's `Arc<T>` and does the job of `std::shared_ptr<T>`.
 
 Three differences from `std::shared_ptr` matter:
 
@@ -59,7 +59,7 @@ assert(*a == "shared");
 ### `try_new`
 
 ```cpp
-static expected<arc, T> try_new(T t) noexcept safe;
+[[nodiscard]] static expected<arc, T> try_new(T t) noexcept safe;
 ```
 
 Moves `t` into memory of its own, as the constructor does. If memory runs out,
@@ -152,7 +152,7 @@ assert(*a == 2 && *b == 1);
 ### `arc::try_make_mut`
 
 ```cpp
-optional<T^> try_make_mut(self^) safe requires(is_clone_v<T>);
+[[nodiscard]] optional<T^> try_make_mut(self^) safe requires(is_clone_v<T>);
 ```
 
 Borrows the value to change it as `make_mut` does, or returns `.none`, with the
@@ -174,7 +174,7 @@ assert(*b == 1);
 ### `arc::try_unwrap`
 
 ```cpp
-expected<T, arc> try_unwrap(self) noexcept safe;
+[[nodiscard]] expected<T, arc> try_unwrap(self) noexcept safe;
 ```
 
 Takes the value out, if this is the only `arc`. Otherwise it gives this `arc` back

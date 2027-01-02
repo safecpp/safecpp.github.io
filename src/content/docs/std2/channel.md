@@ -143,7 +143,7 @@ assert(back == "second");
 ### `sender::try_send`
 
 ```cpp
-expected<(), try_send_error<T>> try_send(const self^, T value) safe;
+[[nodiscard]] expected<(), try_send_error<T>> try_send(const self^, T value) safe;
 ```
 
 As `send`, but never waits. The error says why `value` wasn't sent, and gives it
@@ -219,7 +219,7 @@ assert(rx.recv().is_none());        // no sender is left
 ### `receiver::try_recv`
 
 ```cpp
-optional<T> try_recv(const self^) noexcept safe;
+[[nodiscard]] optional<T> try_recv(const self^) noexcept safe;
 ```
 
 Takes the value at the front if there is one now. It never waits. `.none` can mean

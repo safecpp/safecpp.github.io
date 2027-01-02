@@ -20,7 +20,7 @@ be of a derived object.
 
 ```cpp
 template<class T+>
-void swap(T^ x, T^ y) noexcept safe(!T~is_polymorphic || T~is_final);
+constexpr void swap(T^ x, T^ y) noexcept safe(!T~is_polymorphic || T~is_final);
 ```
 
 Exchanges two values.
@@ -38,7 +38,7 @@ assert(a == "right" && b == "left");
 
 ```cpp
 template<class T+>
-T replace/(a)(T^/a dst, T src) safe(!T~is_polymorphic || T~is_final);
+constexpr T replace/(a)(T^/a dst, T src) safe(!T~is_polymorphic || T~is_final);
 ```
 
 Puts `src` in `*dst` and returns the value that was there. To take a value and
@@ -56,7 +56,7 @@ assert(old == "first" && s == "second");
 
 ```cpp
 template<class T+>
-T exchange(T^ object, T value) safe(!T~is_polymorphic || T~is_final);
+constexpr T exchange(T^ object, T value) safe(!T~is_polymorphic || T~is_final);
 ```
 
 The same as `replace`, under the name that `std` has for it.
@@ -76,7 +76,7 @@ assert(id == 7 && next_id == 8);
 ```cpp
 template<class T+> class manually_drop;
 
-explicit manually_drop(T t) noexcept safe;
+constexpr explicit manually_drop(T t) noexcept safe;
 ```
 
 Holds a value whose destructor doesn't run when the `manually_drop` is
@@ -106,7 +106,7 @@ assert(drops == 1);  // the destructor of the second one didn't run
 ### `get`
 
 ```cpp
-const T^ get(const self^) noexcept safe;
+constexpr const T^ get(const self^) noexcept safe;
 ```
 
 Borrows the value in a `manually_drop`.
@@ -121,7 +121,7 @@ assert(*m.get() == 5);
 ### `destroy`
 
 ```cpp
-void destroy(self^) noexcept;
+constexpr void destroy(self^) noexcept;
 ```
 
 Runs the destructor of the value in a `manually_drop`. It isn't `safe`: the
@@ -141,7 +141,7 @@ assert(drops == 1);
 ### `forget`
 
 ```cpp
-template<class T+> void forget(T t) noexcept safe;
+template<class T+> constexpr void forget(T t) noexcept safe;
 ```
 
 Takes a value and never runs its destructor. This can leak memory or leave a
@@ -167,7 +167,7 @@ template<class T1+, class T2+> struct pair {
 };
 
 constexpr pair(T1 a, T2 b) safe;
-pair(const pair^ rhs) safe requires(is_clone_v<T1> && is_clone_v<T2>);
+constexpr pair(const pair^ rhs) safe requires(is_clone_v<T1> && is_clone_v<T2>);
 ```
 
 Two values of any types. A copy is written `cpy p` and copies both, so it needs
@@ -205,7 +205,7 @@ assert(p.first == 2 && p.second == "one!");
 ### `make_pair`
 
 ```cpp
-template<class T1, class T2> pair<T1, T2> make_pair(T1 a, T2 b) safe;
+template<class T1, class T2> constexpr pair<T1, T2> make_pair(T1 a, T2 b) safe;
 ```
 
 Makes a pair and finds the two types from the arguments.
@@ -220,7 +220,7 @@ assert(p.first == 3 && p.second == 4.5);
 ### `operator==` of `pair`
 
 ```cpp
-bool operator==(const self^, const pair^ rhs) safe;
+constexpr bool operator==(const self^, const pair^ rhs) safe;
 ```
 
 Returns whether both members are equal.
@@ -235,8 +235,8 @@ assert(make_pair(1, 2) != make_pair(1, 3));
 ### `operator<`, `>`, `<=`, `>=` of `pair`
 
 ```cpp
-bool operator<(const self^, const pair^ rhs) safe;
-bool operator>(const self^, const pair^ rhs) safe;
+constexpr bool operator<(const self^, const pair^ rhs) safe;
+constexpr bool operator>(const self^, const pair^ rhs) safe;
 ```
 
 Orders by `first`, and by `second` if the first members are equal.
@@ -271,11 +271,11 @@ assert(t.0 == 2 && t.1 == "one");
 ### Comparing language tuples
 
 ```cpp
-template<class... Ts> bool operator==(const (Ts...,)^ a, const (Ts...,)^ b) safe;
-template<class... Ts> bool operator<(const (Ts...,)^ a, const (Ts...,)^ b) safe;
-template<class... Ts> bool operator>(const (Ts...,)^ a, const (Ts...,)^ b) safe;
-template<class... Ts> bool operator<=(const (Ts...,)^ a, const (Ts...,)^ b) safe;
-template<class... Ts> bool operator>=(const (Ts...,)^ a, const (Ts...,)^ b) safe;
+template<class... Ts> constexpr bool operator==(const (Ts...,)^ a, const (Ts...,)^ b) safe;
+template<class... Ts> constexpr bool operator<(const (Ts...,)^ a, const (Ts...,)^ b) safe;
+template<class... Ts> constexpr bool operator>(const (Ts...,)^ a, const (Ts...,)^ b) safe;
+template<class... Ts> constexpr bool operator<=(const (Ts...,)^ a, const (Ts...,)^ b) safe;
+template<class... Ts> constexpr bool operator>=(const (Ts...,)^ a, const (Ts...,)^ b) safe;
 ```
 
 std2 gives language tuples their comparisons; `!=` follows from `==`. The first
@@ -317,7 +317,7 @@ assert(compare(a, b) == ordering::less);
 ### `clone`
 
 ```cpp
-tuple clone(const self^) safe;
+constexpr tuple clone(const self^) safe;
 ```
 
 Returns a `tuple` with a copy of each member. The members have to be
@@ -334,7 +334,7 @@ assert(a.eq(b));
 ### `eq`
 
 ```cpp
-bool eq(const self^, const tuple^ rhs) safe;
+constexpr bool eq(const self^, const tuple^ rhs) safe;
 ```
 
 Returns whether every member of a `tuple` equals its counterpart.
@@ -350,7 +350,7 @@ assert(a.eq(b));
 ### `cmp`
 
 ```cpp
-ordering cmp(const self^, const tuple^ rhs) safe;
+constexpr ordering cmp(const self^, const tuple^ rhs) safe;
 ```
 
 Returns how a `tuple` orders against another one: `ordering::less`,
@@ -368,7 +368,7 @@ assert(a.cmp(b) == ordering::less);  // the first members decide
 ### `hash` of `tuple`
 
 ```cpp
-std::size_t hash(const self^) safe;
+constexpr std::size_t hash(const self^) safe;
 ```
 
 Returns a hash made from the hashes of the members, which have to be `hashable`.
@@ -417,7 +417,7 @@ assert(c.degrees == 100);
 
 ```cpp
 template<class To, class From>
-requires(impl<To, from<From>>)
+constexpr requires(impl<To, from<From>>)
 To into(From x) safe;
 ```
 

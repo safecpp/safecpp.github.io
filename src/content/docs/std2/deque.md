@@ -11,8 +11,8 @@ template<class T+> class deque;
 
 Use `deque` when elements arrive at one end and leave at the other, or come and
 go at both. Adding and removing at either end takes amortized constant time.
-For everything else, `vector` is simpler and a little faster. It is Rust's
-`VecDeque<T>` and `std::deque<T>`.
+For everything else use `vector`, whose elements can be borrowed as one slice.
+It is Rust's `VecDeque<T>` and `std::deque<T>`.
 
 The elements are in one ring buffer: a block of memory in which the first
 element can be anywhere, and the elements after the end of the block go on at
@@ -35,7 +35,7 @@ what a deque holds.
 ### `deque`
 
 ```cpp
-deque() safe;
+constexpr deque() safe;
 deque(initializer_list<T> ilist) safe;
 deque(const deque^ rhs) safe;
 ```
@@ -102,7 +102,7 @@ assert(d.capacity() == 8);
 ### `empty`
 
 ```cpp
-bool empty(const self^) noexcept safe;
+[[nodiscard]] bool empty(const self^) noexcept safe;
 ```
 
 Returns whether there are no elements.
@@ -144,8 +144,8 @@ assert(d[2] == 25);
 optional<const T^> get(const self^, size_type i) noexcept safe;
 ```
 
-Borrows element `i`, or returns `.none` if there is no such element. Use it
-when the index may be out of bounds.
+Borrows element `i`, or returns `.none` if there is no such element;
+`operator[]` panics there.
 
 - **Rust:** `get`
 
@@ -330,7 +330,7 @@ assert(format("{}", d) == "[1, 2, 3]");
 ### `try_insert`
 
 ```cpp
-expected<(), T> try_insert(self^, size_type i, T t) safe;
+[[nodiscard]] expected<(), T> try_insert(self^, size_type i, T t) safe;
 ```
 
 Inserts `t` before position `i`, as `insert` does. If `i > size()` or memory
@@ -387,7 +387,7 @@ assert(d.capacity() >= 50 && d.empty());
 ### `try_reserve`
 
 ```cpp
-bool try_reserve(self^, size_type n) noexcept safe;
+[[nodiscard]] bool try_reserve(self^, size_type n) noexcept safe;
 ```
 
 Makes the capacity at least `n`, as `reserve` does, and returns true. If the
@@ -406,8 +406,8 @@ assert(d.capacity() >= 50 && d.empty());
 ### `try_push_back`, `try_push_front`
 
 ```cpp
-expected<(), T> try_push_back(self^, T t) noexcept safe;
-expected<(), T> try_push_front(self^, T t) noexcept safe;
+[[nodiscard]] expected<(), T> try_push_back(self^, T t) noexcept safe;
+[[nodiscard]] expected<(), T> try_push_front(self^, T t) noexcept safe;
 ```
 
 Add `t` at the end or at the front, as `push_back` and `push_front` do. If the
@@ -426,9 +426,9 @@ assert(format("{}", d) == "[1, 2]");
 ### `try_resize`, `try_shrink_to_fit`, `try_clone`
 
 ```cpp
-bool try_resize(self^, size_type n, T value) safe;
-bool try_shrink_to_fit(self^) noexcept safe;
-optional<deque> try_clone(const self^) safe;
+[[nodiscard]] bool try_resize(self^, size_type n, T value) safe;
+[[nodiscard]] bool try_shrink_to_fit(self^) noexcept safe;
+[[nodiscard]] optional<deque> try_clone(const self^) safe;
 ```
 
 Do what `resize`, `shrink_to_fit` and `cpy` do, and report running out of memory
@@ -511,7 +511,7 @@ assert(format("{}", d) == "[1, 3, 4]");
 ### `try_remove`
 
 ```cpp
-optional<T> try_remove(self^, size_type i) safe;
+[[nodiscard]] optional<T> try_remove(self^, size_type i) safe;
 ```
 
 Removes and returns element `i`, as `remove` does, or returns `.none` if `i` is
@@ -635,7 +635,7 @@ assert(format("{}", d) == "[3, 2, 1]");
 ### `try_swap`
 
 ```cpp
-bool try_swap(self^, size_type i, size_type j) safe;
+[[nodiscard]] bool try_swap(self^, size_type i, size_type j) safe;
 ```
 
 Exchanges two elements, as `swap` does, and returns true. If either position

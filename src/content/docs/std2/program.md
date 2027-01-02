@@ -19,7 +19,7 @@ are.
 ### `panic`
 
 ```cpp
-[[noreturn, safety::panic(panic_code::generic)]]
+constexpr [[noreturn, safety::panic(panic_code::generic)]] 
 void panic(str msg, source_location loc = source_location::current()) noexcept safe;
 ```
 
@@ -44,7 +44,7 @@ assert(percent(1, 4) == 25);
 ### `panic_bounds`
 
 ```cpp
-[[noreturn, safety::panic(panic_code::bounds)]]
+constexpr [[noreturn, safety::panic(panic_code::bounds)]] 
 void panic_bounds(str msg, source_location loc = source_location::current()) noexcept safe;
 ```
 
@@ -93,8 +93,8 @@ column. It is Rust's `core::panic::Location` and `std::source_location`.
 
 ```cpp
 static constexpr source_location current(/* filled in by the compiler */) noexcept safe;
-static consteval source_location current(const char* file_name, const char* function_name,
-                                         uint32_t line, uint32_t column) noexcept safe;
+static constexpr consteval source_location current(const char* file_name, const char* function_name,
+                                                   uint32_t line, uint32_t column) noexcept safe;
 ```
 
 Without arguments, gives the place where it is written. As the default argument

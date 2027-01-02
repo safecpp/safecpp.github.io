@@ -58,7 +58,7 @@ assert(a->get() == 2);
 ### `try_new`
 
 ```cpp
-static expected<rc, T> try_new(T t) noexcept safe;
+[[nodiscard]] static expected<rc, T> try_new(T t) noexcept safe;
 ```
 
 Moves `t` into new memory with one owner, as the constructor does. If memory
@@ -204,7 +204,7 @@ assert(*a == 2 && *b == 1);
 ### `try_make_mut`
 
 ```cpp
-optional<T^> try_make_mut(self^) safe requires(is_clone_v<T>);
+[[nodiscard]] optional<T^> try_make_mut(self^) safe requires(is_clone_v<T>);
 ```
 
 Gives the value for writing as `make_mut` does, or returns `.none`, with the `rc`
@@ -226,7 +226,7 @@ assert(*b == 1);
 ### `try_unwrap`
 
 ```cpp
-expected<T, rc> try_unwrap(self) noexcept safe;
+[[nodiscard]] expected<T, rc> try_unwrap(self) noexcept safe;
 ```
 
 Uses up the `rc` and returns the value, if this is the only owner. Otherwise it

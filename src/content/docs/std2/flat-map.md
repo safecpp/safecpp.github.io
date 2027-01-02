@@ -10,10 +10,10 @@ template<class K+, class V+, class Less = less<K>> class flat_map;
 ```
 
 Use `flat_map` for a map that is filled once, best in key order, and then
-searched. A lookup is a binary search, a little faster than in `map`, and all
-the entries can be had as a slice. But **adding or removing an entry moves
-every later one**, so filling a large map in random order is slow. If the map
-keeps changing, use `map`. It is `std::flat_map<K, V>`. Rust has none in its
+searched. A lookup is a binary search over one block of memory, and all the
+entries can be had as a slice. But **adding or removing an entry moves every
+later one**, so filling a large map in random order is slow. If the map keeps
+changing, use `map`. It is `std::flat_map<K, V>`. Rust has none in its
 library; `BTreeMap<K, V>` is the nearest.
 
 It has nearly all the functions of `map`. These are different:
@@ -37,7 +37,7 @@ gives the entries as text, to show what a map holds.
 ### `flat_map`
 
 ```cpp
-flat_map() safe;
+constexpr flat_map() safe;
 explicit flat_map(Less order) safe;
 flat_map(initializer_list<map_entry<K, V>> ilist) safe;
 flat_map(const flat_map^ rhs) safe;
@@ -121,7 +121,7 @@ assert(m.size() == 2);
 ### `empty`
 
 ```cpp
-bool empty(const self^) noexcept safe;
+[[nodiscard]] bool empty(const self^) noexcept safe;
 ```
 
 Returns whether there are no entries.
@@ -373,7 +373,7 @@ assert(ages.size() == 1 && ages["Ada"] == 37);
 ### `try_insert`
 
 ```cpp
-expected<optional<V>, map_entry<K, V>> try_insert(self^, K key, V value) safe;
+[[nodiscard]] expected<optional<V>, map_entry<K, V>> try_insert(self^, K key, V value) safe;
 ```
 
 Inserts as `insert` does, with what `insert` returns in `.ok`. If memory runs
@@ -392,8 +392,8 @@ assert(squares.size() == 1 && squares[3] == 10);
 ### `try_get_or_insert`, `try_clone`
 
 ```cpp
-expected<V^, map_entry<K, V>> try_get_or_insert(self^, K key, V value) safe;
-optional<flat_map> try_clone(const self^) safe;
+[[nodiscard]] expected<V^, map_entry<K, V>> try_get_or_insert(self^, K key, V value) safe;
+[[nodiscard]] optional<flat_map> try_clone(const self^) safe;
 ```
 
 `try_get_or_insert` borrows the key's value as `get_or_insert` does. If memory

@@ -23,7 +23,7 @@ not the code is ever ported.
 
 No, not fully. C++ is very large, and how its features interact is close to
 impossible to map completely, let alone test. I have built a
-[decent test suite](/evidence/), and the more I prod and poke at the
+[test suite](/evidence/), and the more I prod and poke at the
 compiler, the more unsafe code I find that it accepts. Treat a clean compile
 as strong evidence, not as proof. [Status](/status/) lists what is known.
 
@@ -125,7 +125,7 @@ the safe code behind them.
 Yes, with less testing behind it. There are packages for Linux and Windows
 on x86-64. Linux is where the compiler is developed and where its test suite
 runs; on Windows each release is checked by compiling and running one
-program. [Status](/status/) says more.
+program.
 
 ### Why a fork and not a plugin?
 

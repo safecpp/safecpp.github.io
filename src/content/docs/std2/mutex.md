@@ -59,7 +59,7 @@ assert(*n.lock() == 5);
 ### `mutex::lock`
 
 ```cpp
-lock_guard lock(const self^) safe;
+[[nodiscard]] lock_guard lock(const self^) safe;
 ```
 
 Waits until no other thread holds the mutex, locks it and returns the guard. Keep
@@ -83,7 +83,7 @@ assert(*total.lock() == 200);
 ### `mutex::try_lock`
 
 ```cpp
-optional<lock_guard> try_lock(const self^) safe;
+[[nodiscard]] optional<lock_guard> try_lock(const self^) safe;
 ```
 
 Locks the mutex if it is free and returns the guard. It never waits: it gives
@@ -145,7 +145,7 @@ void wait(self^, const condition_variable^ cv) noexcept safe;
 ```
 
 Unlocks the mutex, waits until another thread notifies `cv`, and locks the mutex
-again. Use it to wait until the value has changed in some way.
+again.
 
 It can return without a notification, so call it in a loop that tests the value.
 Other threads can change the value during the wait, so no borrow from the guard can
@@ -223,7 +223,7 @@ assert(*n.lock_shared() == 5);
 ### `shared_mutex::lock`
 
 ```cpp
-lock_guard lock(const self^) safe;
+[[nodiscard]] lock_guard lock(const self^) safe;
 ```
 
 Waits until no other thread holds a guard, and returns the guard for changing the
@@ -244,7 +244,7 @@ assert(*m.lock_shared() == 2);
 ### `shared_mutex::lock_shared`
 
 ```cpp
-shared_lock_guard lock_shared(const self^) safe;
+[[nodiscard]] shared_lock_guard lock_shared(const self^) safe;
 ```
 
 Waits until no other thread holds the guard for changing, and returns a guard for
@@ -267,7 +267,7 @@ thread::scope(cpy reader, cpy reader);
 ### `shared_mutex::try_lock`
 
 ```cpp
-optional<lock_guard> try_lock(const self^) safe;
+[[nodiscard]] optional<lock_guard> try_lock(const self^) safe;
 ```
 
 As `lock`, but never waits: it gives `.none` if any thread holds a guard of either
@@ -287,7 +287,7 @@ assert(m.try_lock().is_some());
 ### `shared_mutex::try_lock_shared`
 
 ```cpp
-optional<shared_lock_guard> try_lock_shared(const self^) safe;
+[[nodiscard]] optional<shared_lock_guard> try_lock_shared(const self^) safe;
 ```
 
 As `lock_shared`, but never waits: it gives `.none` if a thread holds the guard for
@@ -380,7 +380,8 @@ value isn't what it needs. The other thread changes the value under the same mut
 and then notifies.
 
 Use one `condition_variable` with one mutex only. It doesn't work with a
-`shared_mutex`. When threads hand values to each other, a channel is simpler.
+`shared_mutex`. To hand values from one thread to another, use a channel, which
+needs no mutex or `condition_variable` in the program.
 
 ### `condition_variable`
 

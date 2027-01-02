@@ -9,9 +9,8 @@ A contiguous, growable array that owns its elements.
 template<class T+> class vector;
 ```
 
-`vector` is the container to use unless another one fits better. Its capacity
-doubles when it fills, so `push_back` takes amortized constant time. It is
-Rust's `Vec<T>` and `std::vector<T>`.
+Its capacity doubles when it fills, so `push_back` takes amortized constant
+time. It is Rust's `Vec<T>` and `std::vector<T>`.
 
 Three differences from `std::vector` matter in safe code:
 
@@ -25,7 +24,7 @@ Three differences from `std::vector` matter in safe code:
 ### `vector`
 
 ```cpp
-vector() safe;
+constexpr vector() safe;
 vector(initializer_list<T> ilist) safe;
 vector(const vector^ rhs) safe;
 ```
@@ -97,7 +96,7 @@ assert(v.capacity() == 8);
 ### `empty`
 
 ```cpp
-bool empty(const self^) noexcept safe;
+[[nodiscard]] bool empty(const self^) noexcept safe;
 ```
 
 Returns whether there are no elements.
@@ -390,7 +389,7 @@ assert((v == vector<int>{1, 2, 3}));
 ### `try_insert`
 
 ```cpp
-expected<(), T> try_insert(self^, size_type i, T t) safe;
+[[nodiscard]] expected<(), T> try_insert(self^, size_type i, T t) safe;
 ```
 
 Inserts `t` before position `i`, as `insert` does. If `i > size()` or memory
@@ -411,9 +410,9 @@ assert(back == "z" && v.size() == 3);
 ### `try_insert_range`, `try_append_range`, `try_resize`
 
 ```cpp
-bool try_insert_range(self^, size_type i, const [T; dyn]^ s) safe;
-bool try_append_range(self^, const [T; dyn]^ s) safe;
-bool try_resize(self^, size_type n, T value) safe;
+[[nodiscard]] bool try_insert_range(self^, size_type i, const [T; dyn]^ s) safe;
+[[nodiscard]] bool try_append_range(self^, const [T; dyn]^ s) safe;
+[[nodiscard]] bool try_resize(self^, size_type n, T value) safe;
 ```
 
 Do what `insert_range`, `append_range` and `resize` do, and return true. Where
@@ -436,7 +435,7 @@ assert((v == vector<int>{1, 2, 3, 4, 2, 3, 0}));
 ### `try_clone`
 
 ```cpp
-optional<vector> try_clone(const self^) safe;
+[[nodiscard]] optional<vector> try_clone(const self^) safe;
 ```
 
 Returns a copy of the vector, as `cpy v` makes, or `.none` if memory runs out
@@ -455,10 +454,10 @@ match (v.try_clone()) {
 ### `try_with_capacity`, `try_append`, `try_extend`, `try_shrink_to_fit`
 
 ```cpp
-static optional<vector> try_with_capacity(size_type n) noexcept safe;
-expected<(), vector> try_append(self^, vector other) noexcept safe;
-template<iterator I> expected<(), T> try_extend(self^, I it) safe;
-bool try_shrink_to_fit(self^) noexcept safe;
+[[nodiscard]] static optional<vector> try_with_capacity(size_type n) noexcept safe;
+[[nodiscard]] expected<(), vector> try_append(self^, vector other) noexcept safe;
+template<iterator I> [[nodiscard]] expected<(), T> try_extend(self^, I it) safe;
+[[nodiscard]] bool try_shrink_to_fit(self^) noexcept safe;
 ```
 
 Do what `with_capacity`, `append`, `extend` and `shrink_to_fit` do, and report
@@ -595,7 +594,7 @@ assert(v.capacity() >= 50 && v.empty());
 ### `try_reserve`
 
 ```cpp
-bool try_reserve(self^, size_type n) noexcept safe;
+[[nodiscard]] bool try_reserve(self^, size_type n) noexcept safe;
 ```
 
 Makes the capacity at least `n`, as `reserve` does, and returns true. If the
@@ -619,7 +618,7 @@ if (mut v.try_reserve(50)) {
 ### `try_push_back`
 
 ```cpp
-expected<(), T> try_push_back(self^, T t) noexcept safe;
+[[nodiscard]] expected<(), T> try_push_back(self^, T t) noexcept safe;
 ```
 
 Adds `t` at the end, as `push_back` does. If the vector is full and can't
@@ -695,8 +694,8 @@ assert((v == vector<int>{4, 2, 3}));
 ### `try_remove`, `try_swap_remove`
 
 ```cpp
-optional<T> try_remove(self^, size_type i) safe;
-optional<T> try_swap_remove(self^, size_type i) safe;
+[[nodiscard]] optional<T> try_remove(self^, size_type i) safe;
+[[nodiscard]] optional<T> try_swap_remove(self^, size_type i) safe;
 ```
 
 Remove and return element `i`, as `remove` and `swap_remove` do, or return
@@ -734,7 +733,7 @@ assert((v == vector<int>{1, 4}));
 ### `try_erase`
 
 ```cpp
-bool try_erase(self^, size_type first, size_type last) safe;
+[[nodiscard]] bool try_erase(self^, size_type first, size_type last) safe;
 ```
 
 Drops the elements `[first, last)`, as `erase` does, and returns true. Unless
@@ -773,7 +772,7 @@ assert((tail == vector<int>{2, 3, 4}));
 ### `try_split_off`
 
 ```cpp
-optional<vector> try_split_off(self^, size_type i) safe;
+[[nodiscard]] optional<vector> try_split_off(self^, size_type i) safe;
 ```
 
 Removes the elements from position `i` on and returns them, as `split_off`
@@ -914,7 +913,7 @@ assert((v == vector<int>{3, 2, 1}));
 ### `try_swap`
 
 ```cpp
-bool try_swap(self^, size_type i, size_type j) safe;
+[[nodiscard]] bool try_swap(self^, size_type i, size_type j) safe;
 ```
 
 Exchanges two elements, as `swap` does, and returns true. If either position

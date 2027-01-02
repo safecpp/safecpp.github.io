@@ -98,7 +98,7 @@ assert(chrono::date_time::days_in_month(2026, 13) == 0);
 ### `date_time::operator==`
 
 ```cpp
-bool operator==(self, date_time rhs) noexcept safe;
+constexpr bool operator==(self, date_time rhs) noexcept safe;
 ```
 
 Returns whether all members are equal. `!=` works too.
@@ -114,10 +114,10 @@ assert(a == b);
 ### `date_time::operator<`, `<=`, `>`, `>=`
 
 ```cpp
-bool operator<(self, date_time rhs) noexcept safe;
-bool operator<=(self, date_time rhs) noexcept safe;
-bool operator>(self, date_time rhs) noexcept safe;
-bool operator>=(self, date_time rhs) noexcept safe;
+constexpr bool operator<(self, date_time rhs) noexcept safe;
+constexpr bool operator<=(self, date_time rhs) noexcept safe;
+constexpr bool operator>(self, date_time rhs) noexcept safe;
+constexpr bool operator>=(self, date_time rhs) noexcept safe;
 ```
 
 Compare the years first, then the months, and so on. For valid dates, the
@@ -133,7 +133,7 @@ assert(new_year >= christmas_eve);
 ### `date_time::cmp`
 
 ```cpp
-ordering cmp(self, date_time rhs) noexcept safe;
+constexpr ordering cmp(self, date_time rhs) noexcept safe;
 ```
 
 Compares once and says which of the three it is: `ordering::less`,
@@ -151,7 +151,7 @@ assert(evening.cmp(evening) == ordering::equal);
 ### `to_utc`
 
 ```cpp
-date_time to_utc(time_point<system_clock> t) noexcept safe;
+constexpr date_time to_utc(time_point<system_clock> t) noexcept safe;
 ```
 
 Gives the date and time of a point of the system clock. Every point has one.
@@ -166,7 +166,7 @@ assert((d == chrono::date_time{1970, 1, 2, 0, 5}));
 ### `from_utc`
 
 ```cpp
-optional<time_point<system_clock>> from_utc(date_time d) noexcept safe;
+constexpr optional<time_point<system_clock>> from_utc(date_time d) noexcept safe;
 ```
 
 Gives the point of the system clock at a date and time. It gives `.none` if `d`
@@ -182,7 +182,7 @@ assert(chrono::from_utc(chrono::date_time{2026, 2, 29}).is_none());
 ### `parse_utc`
 
 ```cpp
-optional<time_point<system_clock>> parse_utc(string_view text) safe;
+constexpr optional<time_point<system_clock>> parse_utc(string_view text) safe;
 ```
 
 Reads a date and time in the format of RFC 3339, which most web services and logs
@@ -242,7 +242,7 @@ assert(format("{}", day) == "Saturday");
 ### `weekday_of`
 
 ```cpp
-weekday weekday_of(date_time d) noexcept safe;
+constexpr weekday weekday_of(date_time d) noexcept safe;
 ```
 
 Returns the day of the week that `d` falls on. The date has to be valid for the

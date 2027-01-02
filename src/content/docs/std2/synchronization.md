@@ -58,7 +58,7 @@ Calls `f`, unless a `call_once` with the same flag has finished before. If anoth
 thread is running its function at that moment, the call waits for it. So the work is
 always done when `call_once` returns.
 
-If the work makes a value, `once_lock` or `lazy_lock` is simpler.
+If the work makes a value, use `once_lock` or `lazy_lock`, which hold the value.
 
 - **Panics:** if `f` calls `call_once` with the same flag
 - **Rust:** `Once::call_once`
@@ -315,7 +315,7 @@ assert(l.try_wait());
 ### `latch::try_wait`
 
 ```cpp
-bool try_wait(const self^) noexcept safe;
+[[nodiscard]] bool try_wait(const self^) noexcept safe;
 ```
 
 Returns whether the count is zero. Despite its name, it doesn't wait.
@@ -437,7 +437,7 @@ thread::scope_each(views::iota(0, 6), [s = ^const slots, n = ^const inside](int)
 ### `semaphore::try_acquire`
 
 ```cpp
-bool try_acquire(const self^) noexcept safe;
+[[nodiscard]] bool try_acquire(const self^) noexcept safe;
 ```
 
 Takes a permit if there is one now, and returns whether it did. It never waits.
@@ -451,7 +451,7 @@ assert(!s.try_acquire());
 ### `semaphore::try_acquire_for`
 
 ```cpp
-bool try_acquire_for(const self^, chrono::duration timeout) noexcept safe;
+[[nodiscard]] bool try_acquire_for(const self^, chrono::duration timeout) noexcept safe;
 ```
 
 As `acquire`, but gives up after `timeout`. It returns whether it took a permit.

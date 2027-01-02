@@ -228,5 +228,5 @@ standard library.
   `safecxx-panicking-call` reports each std2 call that can panic and names
   the form that returns the failure instead. It is not meant for all code.
 
-Remember what the compiler is: [experimental](/status/). Use it to
-experiment and to prepare code for Rust, not yet to build what you ship.
+The compiler is [experimental](/status/). Use it to experiment and to
+prepare code for Rust, not yet to build what you ship.

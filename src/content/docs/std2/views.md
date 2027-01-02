@@ -39,7 +39,7 @@ marked `safe`.
 
 ```cpp
 template<iterator I, class F>
-transform_iterator<I, F> transform(I it, F f) safe;
+constexpr transform_iterator<I, F> transform(I it, F f) safe;
 ```
 
 Gives `f(x)` for each item `x`.
@@ -75,7 +75,7 @@ assert(points[0].y == 11 && points[1].y == 21);
 
 ```cpp
 template<iterator I, class P>
-filter_iterator<I, P> filter(I it, P pred) safe;
+constexpr filter_iterator<I, P> filter(I it, P pred) safe;
 ```
 
 Gives the items for which `pred` returns true.
@@ -95,7 +95,7 @@ assert(sum == 2 + 4);
 
 ```cpp
 template<iterator I>
-take_iterator<I> take(I it, std::size_t n) safe;
+constexpr take_iterator<I> take(I it, std::size_t n) safe;
 ```
 
 Gives at most the first `n` items. It doesn't step the source past them, so it
@@ -112,7 +112,7 @@ assert((first == vector<int>{1, 2, 3}));
 
 ```cpp
 template<iterator I>
-drop_iterator<I> drop(I it, std::size_t n) safe;
+constexpr drop_iterator<I> drop(I it, std::size_t n) safe;
 ```
 
 Leaves out the first `n` items and gives the rest.
@@ -128,7 +128,7 @@ assert((rest == vector<int>{2, 3, 4}));
 
 ```cpp
 template<iterator I, class P>
-take_while_iterator<I, P> take_while(I it, P pred) safe;
+constexpr take_while_iterator<I, P> take_while(I it, P pred) safe;
 ```
 
 Gives the items up to the first one for which `pred` returns false. That item is
@@ -147,7 +147,7 @@ assert((small == vector<int>{1, 2}));
 
 ```cpp
 template<iterator I, class P>
-drop_while_iterator<I, P> drop_while(I it, P pred) safe;
+constexpr drop_while_iterator<I, P> drop_while(I it, P pred) safe;
 ```
 
 Leaves out the items up to the first one for which `pred` returns false, and
@@ -166,7 +166,7 @@ assert((rest == vector<int>{9, 3}));
 
 ```cpp
 template<iterator I>
-stride_iterator<I> stride(I it, std::size_t step) safe;
+constexpr stride_iterator<I> stride(I it, std::size_t step) safe;
 ```
 
 Gives the first item, and then every item `step` places after the last one.
@@ -183,7 +183,7 @@ assert((tens == vector<int>{0, 10, 20, 30}));
 
 ```cpp
 template<iterator I>
-enumerate_iterator<I> enumerate(I it) safe;
+constexpr enumerate_iterator<I> enumerate(I it) safe;
 ```
 
 Gives each item with its position, counted from zero, as a
@@ -201,7 +201,7 @@ for (pair<std::size_t, const string^> p : views::enumerate(names.iter()))
 
 ```cpp
 template<iterator I, class S, class F>
-scan_iterator<I, S, F> scan(I it, S state, F f) safe;
+constexpr scan_iterator<I, S, F> scan(I it, S state, F f) safe;
 ```
 
 Like `transform`, with a value that is kept from one item to the next. `f` is
@@ -227,7 +227,7 @@ assert((totals == vector<int>{1, 3, 6}));
 
 ```cpp
 template<iterator I>
-  requires /* I has next_back */
+  constexpr requires /* I has next_back */
 reverse_iterator<I> reverse(I it) safe;
 ```
 
@@ -248,7 +248,7 @@ assert((down == vector<int>{3, 2, 1}));
 
 ```cpp
 template<iterator I>
-chunk_iterator<I> chunk(I it, std::size_t n) safe;
+constexpr chunk_iterator<I> chunk(I it, std::size_t n) safe;
 ```
 
 Gives the items in vectors of `n`. The last vector is shorter if the items don't
@@ -269,7 +269,7 @@ assert((mut pieces.next()).is_none());
 
 ```cpp
 template<iterator I>
-  requires /* the items can be copied */
+  constexpr requires /* the items can be copied */
 slide_iterator<I> slide(I it, std::size_t n) safe;
 ```
 
@@ -291,7 +291,7 @@ assert((mut runs.next()).is_none());
 
 ```cpp
 template<iterator I>
-  requires /* the items are iterators */
+  constexpr requires /* the items are iterators */
 join_iterator<I> join(I it) safe;
 ```
 
@@ -317,7 +317,7 @@ assert(sum == 6);
 
 ```cpp
 template<iterator I, class F>
-join_iterator<transform_iterator<I, F>> flat_map(I it, F f) safe;
+constexpr join_iterator<transform_iterator<I, F>> flat_map(I it, F f) safe;
 ```
 
 Calls `f` for each item, and gives the items of each iterator that `f` returns.
@@ -337,9 +337,9 @@ assert((counts == vector<int>{0, 0, 1, 0, 1, 2}));
 
 ```cpp
 template<iterator A, iterator B>
-zip_iterator<A, B> zip(A a, B b) safe;
+constexpr zip_iterator<A, B> zip(A a, B b) safe;
 template<iterator A, iterator B, iterator C>
-zip3_iterator<A, B, C> zip(A a, B b, C c) safe;
+constexpr zip3_iterator<A, B, C> zip(A a, B b, C c) safe;
 ```
 
 Steps two iterators together and gives a `pair` of their items. It ends when
@@ -374,11 +374,11 @@ assert(sum == (10 + 100) + (40 + 101));
 
 ```cpp
 template<iterator I>
-concat_iterator<I, 2> concat(I a, I b) safe;
+constexpr concat_iterator<I, 2> concat(I a, I b) safe;
 template<iterator I>
-concat_iterator<I, 3> concat(I a, I b, I c) safe;
+constexpr concat_iterator<I, 3> concat(I a, I b, I c) safe;
 template<iterator I>
-concat_iterator<I, 4> concat(I a, I b, I c, I d) safe;
+constexpr concat_iterator<I, 4> concat(I a, I b, I c, I d) safe;
 ```
 
 Gives the items of `a`, then those of `b`, and so on. All of them must have the
@@ -398,9 +398,9 @@ assert((all == vector<int>{0, 1, 5, 6, 9}));
 ### `iota`
 
 ```cpp
-template<class T>  // an integer type
+template<class T>  constexpr // an integer type
 iota_iterator<T> iota(T first, std::type_identity_t<T> last) noexcept safe;
-template<class T>  // an integer type
+template<class T>  constexpr // an integer type
 iota_from_iterator<T> iota(T first) noexcept safe;
 ```
 
@@ -427,10 +427,10 @@ assert((mut from_ten.next()).or_panic() == 11);
 
 ```cpp
 template<class T>
-  requires /* T can be copied */
+  constexpr requires /* T can be copied */
 repeat_iterator<T> repeat(T value) safe;
 template<class T>
-  requires /* T can be copied */
+  constexpr requires /* T can be copied */
 repeat_iterator<T> repeat(T value, std::size_t n) safe;
 ```
 
@@ -448,7 +448,7 @@ assert((mut endless.next()).or_panic() == "ab");
 
 ```cpp
 template<class T>
-single_iterator<T> single(T value) safe;
+constexpr single_iterator<T> single(T value) safe;
 ```
 
 Gives `value`, once. It is useful with `concat`, to add one item to others.
@@ -464,7 +464,7 @@ assert((it == vector<int>{0, 9}));
 
 ```cpp
 template<class T>
-single_iterator<T> empty() safe;
+constexpr single_iterator<T> empty() safe;
 ```
 
 Gives nothing. The type has to be written: `views::empty<int>()`.
@@ -482,7 +482,7 @@ assert((mut it.next()).is_none());
 
 ```cpp
 template<iterator I>
-by_ref_iterator<I> by_ref(I^ it) safe;
+constexpr by_ref_iterator<I> by_ref(I^ it) safe;
 ```
 
 Borrows an iterator instead of taking it. What the view takes is gone from `it`,
@@ -513,7 +513,7 @@ assert(*(mut it.next()).or_panic() == 3);
 
 ```cpp
 template<iterator I>
-peekable_iterator<I> peekable(I it) safe;
+constexpr peekable_iterator<I> peekable(I it) safe;
 ```
 
 Gives the same items, and adds `peek` and `next_if` to look at the next item
@@ -553,7 +553,7 @@ assert(*(mut it.peek()).or_panic() == 6);
 ```cpp
 // in peekable_iterator<I>
 template<class P>
-optional<item_type> next_if(self^, P pred) safe;
+constexpr optional<item_type> next_if(self^, P pred) safe;
 ```
 
 Takes the next item if `pred` returns true for it. Otherwise it returns `.none`

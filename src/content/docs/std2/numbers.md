@@ -24,7 +24,7 @@ such as `std::sqrt`, can be called from safe code as they are.
 ### `checked_add`
 
 ```cpp
-template<class T> optional<T> checked_add(T a, T b) noexcept safe;
+template<class T> [[nodiscard]] constexpr optional<T> checked_add(T a, T b) noexcept safe;
 ```
 
 Returns `a + b`, or `.none` if it doesn't fit in `T`.
@@ -40,7 +40,7 @@ assert(checked_add(highest, 1).is_none());
 ### `checked_sub`
 
 ```cpp
-template<class T> optional<T> checked_sub(T a, T b) noexcept safe;
+template<class T> [[nodiscard]] constexpr optional<T> checked_sub(T a, T b) noexcept safe;
 ```
 
 Returns `a - b`, or `.none` if it doesn't fit in `T`. For unsigned numbers that
@@ -56,7 +56,7 @@ assert(checked_sub(5u, 7u).is_none());  // an unsigned number can't be -2
 ### `checked_mul`
 
 ```cpp
-template<class T> optional<T> checked_mul(T a, T b) noexcept safe;
+template<class T> [[nodiscard]] constexpr optional<T> checked_mul(T a, T b) noexcept safe;
 ```
 
 Returns `a * b`, or `.none` if it doesn't fit in `T`.
@@ -71,7 +71,7 @@ assert(checked_mul(1000000, 1000000).is_none());
 ### `checked_div`
 
 ```cpp
-template<class T> optional<T> checked_div(T a, T b) noexcept safe;
+template<class T> [[nodiscard]] constexpr optional<T> checked_div(T a, T b) noexcept safe;
 ```
 
 Returns `a / b`, or `.none` if `b` is zero. The lowest value of a signed type
@@ -87,7 +87,7 @@ assert(checked_div(7, 0).is_none());
 ### `checked_rem`
 
 ```cpp
-template<class T> optional<T> checked_rem(T a, T b) noexcept safe;
+template<class T> [[nodiscard]] constexpr optional<T> checked_rem(T a, T b) noexcept safe;
 ```
 
 Returns the remainder `a % b`, or `.none` in the cases where `checked_div`
@@ -103,7 +103,7 @@ assert(checked_rem(7, 0).is_none());
 ### `checked_neg`
 
 ```cpp
-template<class T> optional<T> checked_neg(T a) noexcept safe;
+template<class T> [[nodiscard]] constexpr optional<T> checked_neg(T a) noexcept safe;
 ```
 
 Returns `-a`, or `.none` if it doesn't fit in `T`. That is so for the lowest
@@ -124,7 +124,7 @@ They never panic, whatever the compiler options.
 ### `wrapping_add`
 
 ```cpp
-template<class T> T wrapping_add(T a, T b) noexcept safe;
+template<class T> constexpr T wrapping_add(T a, T b) noexcept safe;
 ```
 
 Returns the low bits of `a + b`, as many as `T` has.
@@ -140,7 +140,7 @@ assert(wrapping_add(a, b) == 4);  // 260 - 256
 ### `wrapping_sub`
 
 ```cpp
-template<class T> T wrapping_sub(T a, T b) noexcept safe;
+template<class T> constexpr T wrapping_sub(T a, T b) noexcept safe;
 ```
 
 Returns the low bits of `a - b`.
@@ -156,7 +156,7 @@ assert(wrapping_sub(a, b) == 255);
 ### `wrapping_mul`
 
 ```cpp
-template<class T> T wrapping_mul(T a, T b) noexcept safe;
+template<class T> constexpr T wrapping_mul(T a, T b) noexcept safe;
 ```
 
 Returns the low bits of `a * b`.
@@ -172,7 +172,7 @@ assert(wrapping_mul(a, b) == 44);  // 300 - 256
 ### `wrapping_neg`
 
 ```cpp
-template<class T> T wrapping_neg(T a) noexcept safe;
+template<class T> constexpr T wrapping_neg(T a) noexcept safe;
 ```
 
 Returns the low bits of `-a`. The lowest value of a signed type gives itself.
@@ -193,7 +193,7 @@ brightness.
 ### `saturating_add`
 
 ```cpp
-template<class T> T saturating_add(T a, T b) noexcept safe;
+template<class T> constexpr T saturating_add(T a, T b) noexcept safe;
 ```
 
 Returns `a + b`, or the nearest value of `T` if that doesn't fit.
@@ -209,7 +209,7 @@ assert(saturating_add(a, b) == 255);
 ### `saturating_sub`
 
 ```cpp
-template<class T> T saturating_sub(T a, T b) noexcept safe;
+template<class T> constexpr T saturating_sub(T a, T b) noexcept safe;
 ```
 
 Returns `a - b`, or the nearest value of `T` if that doesn't fit. For unsigned
@@ -224,7 +224,7 @@ assert(saturating_sub(5u, 7u) == 0);
 ### `saturating_mul`
 
 ```cpp
-template<class T> T saturating_mul(T a, T b) noexcept safe;
+template<class T> constexpr T saturating_mul(T a, T b) noexcept safe;
 ```
 
 Returns `a * b`, or the nearest value of `T` if that doesn't fit.
@@ -246,7 +246,7 @@ panic.
 ### `overflowing_add`
 
 ```cpp
-template<class T> (T, bool) overflowing_add(T a, T b) noexcept safe;
+template<class T> constexpr (T, bool) overflowing_add(T a, T b) noexcept safe;
 ```
 
 Returns the low bits of `a + b`, and `true` if `a + b` doesn't fit in `T`.
@@ -264,7 +264,7 @@ assert(sum.1);       // it didn't fit
 ### `overflowing_sub`
 
 ```cpp
-template<class T> (T, bool) overflowing_sub(T a, T b) noexcept safe;
+template<class T> constexpr (T, bool) overflowing_sub(T a, T b) noexcept safe;
 ```
 
 Returns the low bits of `a - b`, and `true` if `a - b` doesn't fit in `T`.
@@ -279,7 +279,7 @@ assert(overflowing_sub(0u, 1u).1);
 ### `overflowing_mul`
 
 ```cpp
-template<class T> (T, bool) overflowing_mul(T a, T b) noexcept safe;
+template<class T> constexpr (T, bool) overflowing_mul(T a, T b) noexcept safe;
 ```
 
 Returns the low bits of `a * b`, and `true` if `a * b` doesn't fit in `T`.
@@ -293,7 +293,7 @@ assert(overflowing_mul(1000000000u, 10u) == (1410065408u, true));
 ### `overflowing_neg`
 
 ```cpp
-template<class T> (T, bool) overflowing_neg(T a) noexcept safe;
+template<class T> constexpr (T, bool) overflowing_neg(T a) noexcept safe;
 ```
 
 Returns the low bits of `-a`, and `true` if `-a` doesn't fit in `T`: for the
@@ -310,7 +310,7 @@ assert(overflowing_neg(lowest) == (lowest, true));
 ### `overflowing_abs`
 
 ```cpp
-template<class T> (T, bool) overflowing_abs(T a) noexcept safe;
+template<class T> constexpr (T, bool) overflowing_abs(T a) noexcept safe;
 ```
 
 Returns the absolute value and `false`. For the lowest value of a signed type,
@@ -331,24 +331,28 @@ The exponent is an `unsigned`. Anything to the power 0 is 1, 0 included.
 ### `pow`
 
 ```cpp
-template<class T> T pow(T base, unsigned exp) safe;
+template<class T> constexpr T pow(T base, unsigned exp) safe;
 ```
 
 Returns `base` multiplied by itself `exp` times. `T` is an integer type. It
 panics if the result doesn't fit in `T`.
 
+Write `std2::pow` in a file that includes `<cmath>`: with some standard
+libraries a plain `pow(2, 10)` is the floating-point `pow` of `<cmath>`, even
+after `using namespace std2`.
+
 - **Rust:** `pow`
 
 ```cpp
-assert(pow(2, 10) == 1024);
-assert(pow(-3, 3) == -27);
-assert(pow(7, 0) == 1);
+assert(std2::pow(2, 10) == 1024);
+assert(std2::pow(-3, 3) == -27);
+assert(std2::pow(7, 0) == 1);
 ```
 
 ### `checked_pow`
 
 ```cpp
-template<class T> optional<T> checked_pow(T base, unsigned exp) noexcept safe;
+template<class T> [[nodiscard]] constexpr optional<T> checked_pow(T base, unsigned exp) noexcept safe;
 ```
 
 Returns the power, or `.none` if it doesn't fit in `T`.
@@ -364,7 +368,7 @@ assert(checked_pow(three, 6).is_none());  // 729
 ### `wrapping_pow`
 
 ```cpp
-template<class T> T wrapping_pow(T base, unsigned exp) noexcept safe;
+template<class T> constexpr T wrapping_pow(T base, unsigned exp) noexcept safe;
 ```
 
 Returns the low bits of the power.
@@ -379,7 +383,7 @@ assert(wrapping_pow(three, 6) == 217);  // 729 - 2 * 256
 ### `saturating_pow`
 
 ```cpp
-template<class T> T saturating_pow(T base, unsigned exp) noexcept safe;
+template<class T> constexpr T saturating_pow(T base, unsigned exp) noexcept safe;
 ```
 
 Returns the power, or the nearest value of `T` if it doesn't fit: the lowest
@@ -397,7 +401,7 @@ assert(saturating_pow(-10, 21) == lowest);
 ### `overflowing_pow`
 
 ```cpp
-template<class T> (T, bool) overflowing_pow(T base, unsigned exp) noexcept safe;
+template<class T> constexpr (T, bool) overflowing_pow(T base, unsigned exp) noexcept safe;
 ```
 
 Returns the low bits of the power, and `true` if the power doesn't fit in `T`.
@@ -435,7 +439,7 @@ assert(std2::abs(-2.5) == 2.5);
 ### `checked_abs`
 
 ```cpp
-template<class T> optional<T> checked_abs(T a) noexcept safe;
+template<class T> [[nodiscard]] constexpr optional<T> checked_abs(T a) noexcept safe;
 ```
 
 Returns the absolute value, or `.none` if it doesn't fit in `T`.
@@ -451,7 +455,7 @@ assert(checked_abs(lowest).is_none());
 ### `unsigned_abs`
 
 ```cpp
-template<class T> std::make_unsigned_t<T> unsigned_abs(T a) noexcept safe;
+template<class T> constexpr std::make_unsigned_t<T> unsigned_abs(T a) noexcept safe;
 ```
 
 Returns the absolute value in the unsigned type of the same size, where it
@@ -468,7 +472,7 @@ assert(unsigned_abs(lowest) == 2147483648u);
 ### `signum`
 
 ```cpp
-template<class T> T signum(T a) noexcept safe;
+template<class T> constexpr T signum(T a) noexcept safe;
 ```
 
 Returns 1 for a number above zero, 0 for zero and -1 for one below zero.
@@ -485,7 +489,7 @@ assert(signum(-42) == -1);
 ### `gcd`
 
 ```cpp
-template<class T> std::make_unsigned_t<T> gcd(T a, T b) noexcept safe;
+template<class T> constexpr std::make_unsigned_t<T> gcd(T a, T b) noexcept safe;
 ```
 
 Returns the greatest common divisor of two numbers, ignoring their signs. It is
@@ -499,7 +503,7 @@ assert(gcd(-12, 18) == 6u);
 ### `lcm`
 
 ```cpp
-template<class T> optional<T> lcm(T a, T b) noexcept safe;
+template<class T> constexpr optional<T> lcm(T a, T b) noexcept safe;
 ```
 
 Returns the least common multiple of two unsigned numbers, or `.none` if it
@@ -536,7 +540,7 @@ These work on the bits of a number, so `T` is an unsigned integer type.
 ### `popcount`
 
 ```cpp
-template<class T> int popcount(T x) noexcept safe;
+template<class T> constexpr int popcount(T x) noexcept safe;
 ```
 
 Returns how many bits are 1.
@@ -550,7 +554,7 @@ assert(popcount(0b1011u) == 3);
 ### `countl_zero`
 
 ```cpp
-template<class T> int countl_zero(T x) noexcept safe;
+template<class T> constexpr int countl_zero(T x) noexcept safe;
 ```
 
 Returns how many bits are 0 above the highest 1. For 0, that is the number of
@@ -566,7 +570,7 @@ assert(countl_zero(0u) == 32);
 ### `countr_zero`
 
 ```cpp
-template<class T> int countr_zero(T x) noexcept safe;
+template<class T> constexpr int countr_zero(T x) noexcept safe;
 ```
 
 Returns how many bits are 0 below the lowest 1. For 0, that is the number of
@@ -581,7 +585,7 @@ assert(countr_zero(0b1000u) == 3);
 ### `rotl`
 
 ```cpp
-template<class T> T rotl(T x, int count) noexcept safe;
+template<class T> constexpr T rotl(T x, int count) noexcept safe;
 ```
 
 Moves the bits to the left by `count` places. Those that leave at the top come
@@ -598,7 +602,7 @@ assert(rotl(0x12345678u, 4) == 0x23456781u);
 ### `rotr`
 
 ```cpp
-template<class T> T rotr(T x, int count) noexcept safe;
+template<class T> constexpr T rotr(T x, int count) noexcept safe;
 ```
 
 As `rotl`, to the right.
@@ -612,7 +616,7 @@ assert(rotr(0x12345678u, 4) == 0x81234567u);
 ### `has_single_bit`
 
 ```cpp
-template<class T> bool has_single_bit(T x) noexcept safe;
+template<class T> constexpr bool has_single_bit(T x) noexcept safe;
 ```
 
 Returns whether exactly one bit is 1, which means that `x` is a power of two.
@@ -627,7 +631,7 @@ assert(!has_single_bit(6u) && !has_single_bit(0u));
 ### `bit_floor`
 
 ```cpp
-template<class T> T bit_floor(T x) noexcept safe;
+template<class T> constexpr T bit_floor(T x) noexcept safe;
 ```
 
 Returns the largest power of two that isn't above `x`, and 0 for 0.
@@ -639,7 +643,7 @@ assert(bit_floor(10u) == 8);
 ### `bit_ceil`
 
 ```cpp
-template<class T> optional<T> bit_ceil(T x) noexcept safe;
+template<class T> constexpr optional<T> bit_ceil(T x) noexcept safe;
 ```
 
 Returns the smallest power of two that isn't below `x`, or `.none` if it doesn't
@@ -655,11 +659,12 @@ assert(bit_ceil(3000000000u).is_none());
 ### `byteswap`
 
 ```cpp
-template<class T> T byteswap(T x) noexcept safe;
+template<class T> constexpr T byteswap(T x) noexcept safe;
 ```
 
 Returns `x` with its bytes in the opposite order. To read or write numbers in a
-file format, `from_be_bytes` and the others below are easier to get right.
+file format, use `from_be_bytes` and the others below, which name the order of
+the bytes and give the same result on every machine.
 
 - **Rust:** `swap_bytes`
 
@@ -676,7 +681,7 @@ values as they are. The two types can be any integer types except `bool`.
 ### `cmp_equal`
 
 ```cpp
-template<class T, class U> bool cmp_equal(T a, U b) noexcept safe;
+template<class T, class U> constexpr bool cmp_equal(T a, U b) noexcept safe;
 ```
 
 Returns whether `a` and `b` are the same number.
@@ -689,7 +694,7 @@ assert(!cmp_equal(-1, 4294967295u));  // -1 == 4294967295u is true
 ### `cmp_not_equal`
 
 ```cpp
-template<class T, class U> bool cmp_not_equal(T a, U b) noexcept safe;
+template<class T, class U> constexpr bool cmp_not_equal(T a, U b) noexcept safe;
 ```
 
 Returns whether `a` and `b` are different numbers.
@@ -701,7 +706,7 @@ assert(cmp_not_equal(-1, 4294967295u));
 ### `cmp_less`
 
 ```cpp
-template<class T, class U> bool cmp_less(T a, U b) noexcept safe;
+template<class T, class U> constexpr bool cmp_less(T a, U b) noexcept safe;
 ```
 
 Returns whether `a` is less than `b`.
@@ -713,7 +718,7 @@ assert(cmp_less(-1, 1u));  // -1 < 1u is false
 ### `cmp_greater`
 
 ```cpp
-template<class T, class U> bool cmp_greater(T a, U b) noexcept safe;
+template<class T, class U> constexpr bool cmp_greater(T a, U b) noexcept safe;
 ```
 
 Returns whether `a` is greater than `b`.
@@ -725,7 +730,7 @@ assert(cmp_greater(1u, -1));
 ### `cmp_less_equal`
 
 ```cpp
-template<class T, class U> bool cmp_less_equal(T a, U b) noexcept safe;
+template<class T, class U> constexpr bool cmp_less_equal(T a, U b) noexcept safe;
 ```
 
 Returns whether `a` is less than or equal to `b`.
@@ -737,7 +742,7 @@ assert(cmp_less_equal(-1, 0u) && cmp_less_equal(0, 0u));
 ### `cmp_greater_equal`
 
 ```cpp
-template<class T, class U> bool cmp_greater_equal(T a, U b) noexcept safe;
+template<class T, class U> constexpr bool cmp_greater_equal(T a, U b) noexcept safe;
 ```
 
 Returns whether `a` is greater than or equal to `b`.
@@ -755,7 +760,7 @@ number doesn't fit, as Rust's `as`. For a conversion that always fits, there is
 ### `in_range`
 
 ```cpp
-template<class To, class From> bool in_range(From x) noexcept safe;
+template<class To, class From> constexpr bool in_range(From x) noexcept safe;
 ```
 
 Returns whether a `To` can hold the number `x`.
@@ -770,7 +775,7 @@ assert(!in_range<uint8_t>(300) && !in_range<uint8_t>(-1));
 ### `checked_cast`
 
 ```cpp
-template<class To, class From> optional<To> checked_cast(From x) noexcept safe;
+template<class To, class From> [[nodiscard]] constexpr optional<To> checked_cast(From x) noexcept safe;
 ```
 
 Returns `x` as a `To`, or `.none` if a `To` can't hold it.
@@ -785,7 +790,7 @@ assert(checked_cast<uint8_t>(300).is_none());
 ### `saturating_cast`
 
 ```cpp
-template<class To, class From> To saturating_cast(From x) noexcept safe;
+template<class To, class From> constexpr To saturating_cast(From x) noexcept safe;
 ```
 
 Returns `x` as a `To`, or the nearest value of `To` if it can't hold it.
@@ -805,8 +810,8 @@ floating-point number, go through `to_bits` and `from_bits`.
 ### `to_bits`
 
 ```cpp
-std::uint32_t to_bits(float x) noexcept safe;
-std::uint64_t to_bits(double x) noexcept safe;
+constexpr std::uint32_t to_bits(float x) noexcept safe;
+constexpr std::uint64_t to_bits(double x) noexcept safe;
 ```
 
 Returns the bits of a floating-point number as an integer.
@@ -836,7 +841,7 @@ assert(from_bits<float>(0x3f800000u) == 1.0f);
 ### `to_le_bytes`
 
 ```cpp
-template<class T> [unsigned char; sizeof(T)] to_le_bytes(T x) noexcept safe;
+template<class T> constexpr [unsigned char; sizeof(T)] to_le_bytes(T x) noexcept safe;
 ```
 
 Returns the bytes of an integer, the least significant one first.
@@ -851,7 +856,7 @@ assert(bytes[0] == 4 && bytes[3] == 1);
 ### `to_be_bytes`
 
 ```cpp
-template<class T> [unsigned char; sizeof(T)] to_be_bytes(T x) noexcept safe;
+template<class T> constexpr [unsigned char; sizeof(T)] to_be_bytes(T x) noexcept safe;
 ```
 
 Returns the bytes of an integer, the most significant one first. Network
@@ -867,7 +872,7 @@ assert(bytes[0] == 1 && bytes[3] == 4);
 ### `to_ne_bytes`
 
 ```cpp
-template<class T> [unsigned char; sizeof(T)] to_ne_bytes(T x) noexcept safe;
+template<class T> constexpr [unsigned char; sizeof(T)] to_ne_bytes(T x) noexcept safe;
 ```
 
 Returns the bytes of an integer in the order that this machine keeps them.
@@ -882,7 +887,7 @@ assert(from_ne_bytes<uint32_t>(bytes) == 0x01020304u);
 ### `from_le_bytes`
 
 ```cpp
-template<class T> T from_le_bytes([unsigned char; sizeof(T)] bytes) noexcept safe;
+template<class T> constexpr T from_le_bytes([unsigned char; sizeof(T)] bytes) noexcept safe;
 ```
 
 Returns the integer with these bytes, the least significant one first. The type
@@ -898,7 +903,7 @@ assert(from_le_bytes<uint32_t>(bytes) == 1);
 ### `from_be_bytes`
 
 ```cpp
-template<class T> T from_be_bytes([unsigned char; sizeof(T)] bytes) noexcept safe;
+template<class T> constexpr T from_be_bytes([unsigned char; sizeof(T)] bytes) noexcept safe;
 ```
 
 Returns the integer with these bytes, the most significant one first. To read a
@@ -922,7 +927,7 @@ assert(read_u32(buffer.slice()) == optional<uint32_t>(.some(258)));
 ### `from_ne_bytes`
 
 ```cpp
-template<class T> T from_ne_bytes([unsigned char; sizeof(T)] bytes) noexcept safe;
+template<class T> constexpr T from_ne_bytes([unsigned char; sizeof(T)] bytes) noexcept safe;
 ```
 
 Returns the integer with these bytes, in the order of this machine.

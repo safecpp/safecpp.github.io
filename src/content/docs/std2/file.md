@@ -230,7 +230,7 @@ assert(fs::read_to_string(path.str()).or_panic() == "start\n3 items\n");
 ### `file::flush`
 
 ```cpp
-bool flush(self^) noexcept safe;
+[[nodiscard]] bool flush(self^) noexcept safe;
 ```
 
 Passes buffered output to the operating system, so that other programs can see it. It

@@ -89,7 +89,7 @@ assert(average(10, 0).err_or_panic() == "division by zero");
 ### `is_ok`
 
 ```cpp
-bool is_ok(const self^) noexcept safe;
+constexpr bool is_ok(const self^) noexcept safe;
 ```
 
 Returns whether it holds a value.
@@ -104,7 +104,7 @@ assert(r.is_ok());
 ### `is_err`
 
 ```cpp
-bool is_err(const self^) noexcept safe;
+constexpr bool is_err(const self^) noexcept safe;
 ```
 
 Returns whether it holds an error.
@@ -119,7 +119,7 @@ assert(r.is_err());
 ### `operator==`
 
 ```cpp
-bool operator==(const self^, const expected^ rhs) safe;
+constexpr bool operator==(const self^, const expected^ rhs) safe;
 ```
 
 Returns whether both hold equal values or both hold equal errors. A value never
@@ -139,7 +139,7 @@ assert(a == b && a != c);
 ### `or_panic`
 
 ```cpp
-T or_panic(self) noexcept safe;
+constexpr T or_panic(self) noexcept safe;
 ```
 
 Returns the value. Use it where an error can only come from a mistake in the
@@ -157,7 +157,7 @@ assert(n == 5);
 ### `expect`
 
 ```cpp
-T expect(self, str msg) noexcept safe;
+constexpr T expect(self, str msg) noexcept safe;
 ```
 
 As `or_panic`, with your own message for the panic.
@@ -174,7 +174,7 @@ assert(n == 42);
 ### `err_or_panic`
 
 ```cpp
-E err_or_panic(self) noexcept safe;
+constexpr E err_or_panic(self) noexcept safe;
 ```
 
 Returns the error. It is mostly of use in tests.
@@ -191,7 +191,7 @@ assert(e == "not found");
 ### `unwrap`
 
 ```cpp
-[[deprecated("use or_panic()")]] T unwrap(self) noexcept safe;
+constexpr [[deprecated("use or_panic()")]] T unwrap(self) noexcept safe;
 ```
 
 The old name of `or_panic`. The compiler warns when it is used.
@@ -207,7 +207,7 @@ assert(r.unwrap() == 5);  // warning: use or_panic()
 ### `unwrap_err`
 
 ```cpp
-[[deprecated("use err_or_panic()")]] E unwrap_err(self) noexcept safe;
+constexpr [[deprecated("use err_or_panic()")]] E unwrap_err(self) noexcept safe;
 ```
 
 The old name of `err_or_panic`. The compiler warns when it is used.
@@ -223,7 +223,7 @@ assert(r.unwrap_err() == 7);  // warning: use err_or_panic()
 ### `unwrap_or`
 
 ```cpp
-T unwrap_or(self, T fallback) noexcept safe;
+constexpr T unwrap_or(self, T fallback) noexcept safe;
 ```
 
 Returns the value, or `fallback` if there is an error. The error is dropped.
@@ -237,7 +237,7 @@ assert(parse<int>("many").unwrap_or(1) == 1);
 ### `unwrap_or_else`
 
 ```cpp
-template<class F> T unwrap_or_else(self, F f) safe;
+template<class F> constexpr T unwrap_or_else(self, F f) safe;
 ```
 
 Returns the value, or what `f` returns when it is given the error.
@@ -253,7 +253,7 @@ assert(n == 4);
 ### `ok_`
 
 ```cpp
-optional<T> ok_(self) noexcept safe;
+constexpr optional<T> ok_(self) noexcept safe;
 ```
 
 Returns the value as an `optional`, and `.none` for an error, which is dropped.
@@ -270,7 +270,7 @@ assert(n == optional<int>(.some(42)));
 ### `err_`
 
 ```cpp
-optional<E> err_(self) noexcept safe;
+constexpr optional<E> err_(self) noexcept safe;
 ```
 
 Returns the error as an `optional`, and `.none` for a value, which is dropped.
@@ -292,7 +292,7 @@ These use up the `expected` and return another one.
 
 ```cpp
 template<class F>
-auto map(self, F f) safe -> expected<decltype(f(std::declval<T>())), E>;
+constexpr auto map(self, F f) safe -> expected<decltype(f(std::declval<T>())), E>;
 ```
 
 Passes the value through `f`. An error stays as it is, and `f` isn't called.
@@ -309,7 +309,7 @@ assert(half == 0.5);
 
 ```cpp
 template<class F>
-auto map_err(self, F f) safe -> expected<T, decltype(f(std::declval<E>()))>;
+constexpr auto map_err(self, F f) safe -> expected<T, decltype(f(std::declval<E>()))>;
 ```
 
 Passes the error through `f`. A value stays as it is. Use it to turn the error
@@ -327,7 +327,7 @@ assert(named == "404");
 
 ```cpp
 template<class F>
-auto and_then(self, F f) safe -> decltype(f(std::declval<T>()));
+constexpr auto and_then(self, F f) safe -> decltype(f(std::declval<T>()));
 ```
 
 As `map`, for an `f` that can fail itself: it returns an `expected` with the
@@ -350,7 +350,7 @@ assert(e == "odd");  // half of 6 is 3
 
 ```cpp
 template<class F>
-auto or_else(self, F f) safe -> decltype(f(std::declval<E>()));
+constexpr auto or_else(self, F f) safe -> decltype(f(std::declval<E>()));
 ```
 
 Calls `f` with the error, to make up for it or to return another error. `f`
@@ -375,7 +375,7 @@ assert(broken.or_else(ignore_missing).err_or_panic() == 500);
 ### `as_ref`
 
 ```cpp
-expected<const T^, const E^> as_ref(const self^) noexcept safe;
+constexpr expected<const T^, const E^> as_ref(const self^) noexcept safe;
 ```
 
 Returns an `expected` that holds a borrow of the value or of the error, which
@@ -393,7 +393,7 @@ assert(r.is_ok());  // the string is still there
 ### `as_mut`
 
 ```cpp
-expected<T^, E^> as_mut(self^) noexcept safe;
+constexpr expected<T^, E^> as_mut(self^) noexcept safe;
 ```
 
 As `as_ref`, with a borrow through which the value or the error can be changed.

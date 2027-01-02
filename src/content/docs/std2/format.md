@@ -68,8 +68,8 @@ assert(format("[{:.{}f}]", 1.25, 1) == "[1.2]");
 
 ```cpp
 template<class... Args>
-optional<string> try_format(format_string<std::type_identity_t<Args>...> fmt,
-                            const Args^... args) safe;
+[[nodiscard]] optional<string> try_format(format_string<std::type_identity_t<Args>...> fmt,
+                                          const Args^... args) safe;
 ```
 
 Returns what `format` returns, or `.none` where `format` panics: if memory runs
@@ -237,7 +237,7 @@ eprintln("can't open {}", string_view("a.txt"));
 template<class... Args> class format_string;
 
 template<std::size_t N>
-consteval format_string(const char (&text)[N]) safe;
+constexpr consteval format_string(const char (&text)[N]) safe;
 ```
 
 A format string that has been checked for arguments of the types `Args`. A

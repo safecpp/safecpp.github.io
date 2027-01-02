@@ -27,8 +27,8 @@ ninja -C build -j 16 clang clang-tidy clangd
 ```
 
 :::caution[Memory]
-A full build uses a lot of memory. Pass Ninja a `-j` your machine can hold;
-too many parallel jobs can exhaust RAM.
+Too many parallel jobs can exhaust RAM. Pass Ninja a `-j` your machine can
+hold.
 :::
 
 :::note[Fedora: standard library headers not found]

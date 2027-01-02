@@ -124,9 +124,9 @@ unsafe { assert(p[2] == 3); }
 
 ```cpp
 template<class T>
-auto slice_from_raw_parts/(a)(const T* p, std::size_t n) -> const [T; dyn]^/a;
+constexpr auto slice_from_raw_parts/(a)(const T* p, std::size_t n) -> const [T; dyn]^/a;
 template<class T>
-auto slice_from_raw_parts/(a)(T* p, std::size_t n) -> [T; dyn]^/a;
+constexpr auto slice_from_raw_parts/(a)(T* p, std::size_t n) -> [T; dyn]^/a;
 ```
 
 Makes a slice of the `n` elements that start at `p`, such as those a C function
@@ -148,13 +148,13 @@ assert((*s)~length == 2 && s[1] == 2);
 
 ```cpp
 template<class T>
-auto subslice/(a)([T; dyn]^/a s, std::size_t begin, std::size_t end) noexcept safe
+constexpr auto subslice/(a)([T; dyn]^/a s, std::size_t begin, std::size_t end) noexcept safe
   -> [T; dyn]^/a;
 template<class T, std::size_t N>
-auto subslice/(a)([T; N]^/a s, std::size_t begin, std::size_t end) noexcept safe
+constexpr auto subslice/(a)([T; N]^/a s, std::size_t begin, std::size_t end) noexcept safe
   -> [T; dyn]^/a;
 template<class T, std::size_t N>
-auto subslice/(a)(const [T; N]^/a s, std::size_t begin, std::size_t end) noexcept safe
+constexpr auto subslice/(a)(const [T; N]^/a s, std::size_t begin, std::size_t end) noexcept safe
   -> const [T; dyn]^/a;
 ```
 
@@ -178,13 +178,13 @@ assert((v == vector<int>{1, 0, 2, 3, 4}));
 
 ```cpp
 template<class T>
-auto checked_subslice/(a)([T; dyn]^/a s, std::size_t begin, std::size_t end) noexcept safe
+[[nodiscard]] constexpr auto checked_subslice/(a)([T; dyn]^/a s, std::size_t begin, std::size_t end) noexcept safe
   -> optional<[T; dyn]^/a>;
 template<class T, std::size_t N>
-auto checked_subslice/(a)([T; N]^/a s, std::size_t begin, std::size_t end) noexcept safe
+[[nodiscard]] constexpr auto checked_subslice/(a)([T; N]^/a s, std::size_t begin, std::size_t end) noexcept safe
   -> optional<[T; dyn]^/a>;
 template<class T, std::size_t N>
-auto checked_subslice/(a)(const [T; N]^/a s, std::size_t begin, std::size_t end) noexcept safe
+[[nodiscard]] constexpr auto checked_subslice/(a)(const [T; N]^/a s, std::size_t begin, std::size_t end) noexcept safe
   -> optional<const [T; dyn]^/a>;
 ```
 
@@ -205,7 +205,7 @@ assert((*middle)~length == 3 && middle[0] == 1);
 
 ```cpp
 template<class T>
-auto split_at/(a)([T; dyn]^/a s, std::size_t mid) noexcept safe
+constexpr auto split_at/(a)([T; dyn]^/a s, std::size_t mid) noexcept safe
   -> pair<[T; dyn]^/a, [T; dyn]^/a>;
 ```
 
@@ -228,7 +228,7 @@ assert((v == vector<int>{4, 2, 3, 9}));
 
 ```cpp
 template<class T>
-auto checked_split_at/(a)([T; dyn]^/a s, std::size_t mid) noexcept safe
+[[nodiscard]] constexpr auto checked_split_at/(a)([T; dyn]^/a s, std::size_t mid) noexcept safe
   -> optional<pair<[T; dyn]^/a, [T; dyn]^/a>>;
 ```
 
@@ -248,7 +248,7 @@ assert(v[0] == 4);
 
 ```cpp
 template<class T>
-auto get/(a)([T; dyn]^/a s, std::size_t i) noexcept safe -> optional<T^/a>;
+constexpr auto get/(a)([T; dyn]^/a s, std::size_t i) noexcept safe -> optional<T^/a>;
 ```
 
 Borrows element `i`, or returns `.none` where `s[i]` would panic.
@@ -264,7 +264,7 @@ assert(get(v.slice(), 2).is_none());
 ### `first`
 
 ```cpp
-template<class T> auto first/(a)([T; dyn]^/a s) noexcept safe -> optional<T^/a>;
+template<class T> constexpr auto first/(a)([T; dyn]^/a s) noexcept safe -> optional<T^/a>;
 ```
 
 Borrows the first element, or returns `.none` if there are no elements.
@@ -281,7 +281,7 @@ assert(first(none.slice()).is_none());
 ### `last`
 
 ```cpp
-template<class T> auto last/(a)([T; dyn]^/a s) noexcept safe -> optional<T^/a>;
+template<class T> constexpr auto last/(a)([T; dyn]^/a s) noexcept safe -> optional<T^/a>;
 ```
 
 Borrows the last element, or returns `.none` if there are no elements.
@@ -298,7 +298,7 @@ assert(v[1] == 21);
 
 ```cpp
 template<std::size_t N, class T>
-auto to_array(const [T; dyn]^ s) safe -> optional<[T; N]>
+constexpr auto to_array(const [T; dyn]^ s) safe -> optional<[T; N]>
   requires(is_clone_v<T> && N != 0);
 ```
 
@@ -358,7 +358,7 @@ assert(all == "Ada!Grace!");
 
 ```cpp
 template<class T>
-auto chunks/(a)([T; dyn]^/a s, std::size_t size) noexcept safe -> chunks_iterator<T>/a;
+constexpr auto chunks/(a)([T; dyn]^/a s, std::size_t size) noexcept safe -> chunks_iterator<T>/a;
 ```
 
 Goes through the slice in pieces of `size` elements. The last piece is shorter if they
@@ -379,7 +379,7 @@ assert((sums == vector<int>{3, 7, 5}));  // the last chunk has one element
 
 ```cpp
 template<class T>
-auto windows/(a)(const [T; dyn]^/a s, std::size_t size) noexcept safe
+constexpr auto windows/(a)(const [T; dyn]^/a s, std::size_t size) noexcept safe
   -> windows_iterator<T>/a;
 ```
 
@@ -402,7 +402,7 @@ assert((steps == vector<int>{3, 5, 7}));
 
 ```cpp
 template<class T, class F>
-auto split/(a)([T; dyn]^/a s, F at) safe -> split_iterator<T, F>/a;
+constexpr auto split/(a)([T; dyn]^/a s, F at) safe -> split_iterator<T, F>/a;
 ```
 
 Gives the pieces between the elements for which `at` returns true. Those elements are in
@@ -429,8 +429,8 @@ them would give the same element for changing twice.
 ### `slice_iterator`
 
 ```cpp
-slice_iterator([T; dyn]^/a s) noexcept safe;
-slice_iterator(T* p, T* end) noexcept;
+constexpr slice_iterator([T; dyn]^/a s) noexcept safe;
+constexpr slice_iterator(T* p, T* end) noexcept;
 ```
 
 Makes an iterator over the elements of a slice.
@@ -461,7 +461,7 @@ assert(count(it) == 2);
 ### `slice_iterator::next`
 
 ```cpp
-optional<T^/a> next(self^) noexcept safe;
+constexpr optional<T^/a> next(self^) noexcept safe;
 ```
 
 Gives a borrow of the next element, or `.none` at the end. The borrow can be used for as
@@ -480,7 +480,7 @@ assert((mut it.next()).is_none());
 ### `slice_iterator::next_back`
 
 ```cpp
-optional<T^/a> next_back(self^) noexcept safe;
+constexpr optional<T^/a> next_back(self^) noexcept safe;
 ```
 
 Gives the last element that hasn't been given yet, or `.none` if there are no more.
@@ -498,7 +498,7 @@ assert(*(mut it.next()).or_panic() == 1);
 ### `slice_iterator::take_rest`
 
 ```cpp
-auto take_rest(self^) noexcept safe -> slice_iterator<T>/a;
+constexpr auto take_rest(self^) noexcept safe -> slice_iterator<T>/a;
 ```
 
 Returns an iterator over the elements that haven't been given yet, and leaves this one
@@ -524,7 +524,7 @@ are for reading.
 ### `chunks_iterator`
 
 ```cpp
-chunks_iterator([T; dyn]^/a s, std::size_t size) noexcept safe;
+constexpr chunks_iterator([T; dyn]^/a s, std::size_t size) noexcept safe;
 ```
 
 The same as `chunks(s, size)`.
@@ -541,7 +541,7 @@ assert(sum((mut it.next()).or_panic()) == 3);
 ### `chunks_iterator::next`
 
 ```cpp
-optional<[T; dyn]^/a> next(self^) noexcept safe;
+constexpr optional<[T; dyn]^/a> next(self^) noexcept safe;
 ```
 
 Gives the next piece, or `.none` at the end.
@@ -559,7 +559,7 @@ assert((mut it.next()).is_none());
 ### `chunks_iterator::next_back`
 
 ```cpp
-optional<[T; dyn]^/a> next_back(self^) noexcept safe;
+constexpr optional<[T; dyn]^/a> next_back(self^) noexcept safe;
 ```
 
 Gives the last piece that hasn't been given yet. If there is a shorter piece, it comes
@@ -577,7 +577,7 @@ assert((*last_chunk)~length == 1 && last_chunk[0] == 3);
 ### `chunks_iterator::take_rest`
 
 ```cpp
-auto take_rest(self^) noexcept safe -> chunks_iterator<T>/a;
+constexpr auto take_rest(self^) noexcept safe -> chunks_iterator<T>/a;
 ```
 
 Returns an iterator over the pieces that haven't been given yet, and leaves this one at
@@ -602,7 +602,7 @@ What `windows` returns.
 ### `windows_iterator`
 
 ```cpp
-windows_iterator(const [T; dyn]^/a s, std::size_t size) noexcept safe;
+constexpr windows_iterator(const [T; dyn]^/a s, std::size_t size) noexcept safe;
 ```
 
 The same as `windows(s, size)`.
@@ -619,7 +619,7 @@ assert(count(it) == 2);
 ### `windows_iterator::next`
 
 ```cpp
-optional<const [T; dyn]^/a> next(self^) noexcept safe;
+constexpr optional<const [T; dyn]^/a> next(self^) noexcept safe;
 ```
 
 Gives the next run, or `.none` at the end.
@@ -637,7 +637,7 @@ assert((mut it.next()).is_none());
 ### `windows_iterator::next_back`
 
 ```cpp
-optional<const [T; dyn]^/a> next_back(self^) noexcept safe;
+constexpr optional<const [T; dyn]^/a> next_back(self^) noexcept safe;
 ```
 
 Gives the last run that hasn't been given yet.
@@ -658,7 +658,7 @@ loop has to take the iterator itself: `for (... : rel it)`.
 ### `split_iterator`
 
 ```cpp
-split_iterator([T; dyn]^/a s, F at) safe;
+constexpr split_iterator([T; dyn]^/a s, F at) safe;
 ```
 
 The same as `split(s, at)`.
@@ -676,7 +676,7 @@ assert(pieces == 2);
 ### `split_iterator::next`
 
 ```cpp
-optional<[T; dyn]^/a> next(self^) safe;
+constexpr optional<[T; dyn]^/a> next(self^) safe;
 ```
 
 Gives the next piece, or `.none` after the last.
@@ -700,7 +700,7 @@ copied.
 ### `array_into_iterator`
 
 ```cpp
-explicit array_into_iterator([T; N] items) noexcept safe;
+constexpr explicit array_into_iterator([T; N] items) noexcept safe;
 ```
 
 Takes over an array.
@@ -717,7 +717,7 @@ assert(first_name == "Ada");  // it drops "Grace"
 ### `array_into_iterator::next`
 
 ```cpp
-optional<T> next(self^) noexcept safe;
+constexpr optional<T> next(self^) noexcept safe;
 ```
 
 Gives the next element by value, or `.none` at the end.
@@ -743,8 +743,8 @@ the order of the result is wrong, but nothing worse happens.
 ### `sort`
 
 ```cpp
-template<class T> void sort([T; dyn]^ s) safe;
-template<class T, class F> void sort([T; dyn]^ s, F less) safe;
+template<class T> constexpr void sort([T; dyn]^ s) safe;
+template<class T, class F> constexpr void sort([T; dyn]^ s, F less) safe;
 ```
 
 Puts the elements in ascending order, or in the order of `less`. Equal elements can
@@ -784,7 +784,7 @@ assert((v == vector<int>{10, 11, 21, 20}));
 ### `sort_by_key`
 
 ```cpp
-template<class T, class K> void sort_by_key([T; dyn]^ s, K key) safe;
+template<class T, class K> constexpr void sort_by_key([T; dyn]^ s, K key) safe;
 ```
 
 Sorts by what `key` returns for each element, such as one of its members. `key` is given
@@ -811,7 +811,7 @@ assert(v[0].name == "Ada");
 ### `stable_sort_by_key`
 
 ```cpp
-template<class T, class K> void stable_sort_by_key([T; dyn]^ s, K key) safe;
+template<class T, class K> constexpr void stable_sort_by_key([T; dyn]^ s, K key) safe;
 ```
 
 As `sort_by_key`, but elements with equal keys stay in the order they had.
@@ -827,9 +827,9 @@ assert((v == vector<int>{10, 11, 21, 20}));
 ### `partial_sort`
 
 ```cpp
-template<class T> void partial_sort([T; dyn]^ s, std::size_t count) safe;
+template<class T> constexpr void partial_sort([T; dyn]^ s, std::size_t count) safe;
 template<class T, class F>
-void partial_sort([T; dyn]^ s, std::size_t count, F less) safe;
+constexpr void partial_sort([T; dyn]^ s, std::size_t count, F less) safe;
 ```
 
 Puts the `count` smallest elements at the start, in order. The others follow in any
@@ -847,9 +847,9 @@ assert(v[0] == 1 && v[1] == 2);
 ### `nth_element`
 
 ```cpp
-template<class T> void nth_element([T; dyn]^ s, std::size_t nth) safe;
+template<class T> constexpr void nth_element([T; dyn]^ s, std::size_t nth) safe;
 template<class T, class F>
-void nth_element([T; dyn]^ s, std::size_t nth, F less) safe;
+constexpr void nth_element([T; dyn]^ s, std::size_t nth, F less) safe;
 ```
 
 Puts at position `nth` the element that `sort` would put there. None before it is
@@ -867,12 +867,12 @@ assert(v[2] == 3);  // the median
 ### `try_partial_sort`, `try_nth_element`
 
 ```cpp
-template<class T> bool try_partial_sort([T; dyn]^ s, std::size_t count) safe;
+template<class T> [[nodiscard]] constexpr bool try_partial_sort([T; dyn]^ s, std::size_t count) safe;
 template<class T, class F>
-bool try_partial_sort([T; dyn]^ s, std::size_t count, F less) safe;
-template<class T> bool try_nth_element([T; dyn]^ s, std::size_t nth) safe;
+[[nodiscard]] constexpr bool try_partial_sort([T; dyn]^ s, std::size_t count, F less) safe;
+template<class T> [[nodiscard]] constexpr bool try_nth_element([T; dyn]^ s, std::size_t nth) safe;
 template<class T, class F>
-bool try_nth_element([T; dyn]^ s, std::size_t nth, F less) safe;
+[[nodiscard]] constexpr bool try_nth_element([T; dyn]^ s, std::size_t nth, F less) safe;
 ```
 
 Do what `partial_sort` and `nth_element` do, and return true. Where those panic, the
@@ -894,8 +894,8 @@ assert(v[2] == 3);
 ### `is_sorted`
 
 ```cpp
-template<class T> bool is_sorted(const [T; dyn]^ s) safe;
-template<class T, class F> bool is_sorted(const [T; dyn]^ s, F less) safe;
+template<class T> constexpr bool is_sorted(const [T; dyn]^ s) safe;
+template<class T, class F> constexpr bool is_sorted(const [T; dyn]^ s, F less) safe;
 ```
 
 Returns whether the elements are in order. Equal neighbours are in order.
@@ -914,9 +914,9 @@ assert(!is_sorted(v.slice(), [](const int^ a, const int^ b) safe {
 
 ```cpp
 template<class T>
-vector<T> merge(const [T; dyn]^ a, const [T; dyn]^ b) safe requires(is_clone_v<T>);
+constexpr vector<T> merge(const [T; dyn]^ a, const [T; dyn]^ b) safe requires(is_clone_v<T>);
 template<class T, class F>
-vector<T> merge(const [T; dyn]^ a, const [T; dyn]^ b, F less) safe;
+constexpr vector<T> merge(const [T; dyn]^ a, const [T; dyn]^ b, F less) safe;
 ```
 
 Copies the elements of two sorted slices into one sorted vector. Of equal elements,
@@ -935,7 +935,7 @@ assert((merge(a.slice(), b.slice()) == vector<int>{1, 2, 3, 3, 4}));
 ### `reverse`
 
 ```cpp
-template<class T> void reverse([T; dyn]^ s) noexcept safe;
+template<class T> constexpr void reverse([T; dyn]^ s) noexcept safe;
 ```
 
 Turns the order around.
@@ -951,7 +951,7 @@ assert((v == vector<int>{3, 2, 1}));
 ### `rotate`
 
 ```cpp
-template<class T> void rotate([T; dyn]^ s, std::size_t mid) noexcept safe;
+template<class T> constexpr void rotate([T; dyn]^ s, std::size_t mid) noexcept safe;
 ```
 
 Moves the elements before `mid` to the end, so that element `mid` comes first.
@@ -968,7 +968,7 @@ assert((v == vector<int>{2, 3, 4, 1}));
 ### `try_rotate`
 
 ```cpp
-template<class T> bool try_rotate([T; dyn]^ s, std::size_t mid) noexcept safe;
+template<class T> [[nodiscard]] constexpr bool try_rotate([T; dyn]^ s, std::size_t mid) noexcept safe;
 ```
 
 Does what `rotate` does, and returns true. If `mid` is more than the length, the slice
@@ -987,7 +987,7 @@ assert((v == vector<int>{2, 3, 4, 1}));
 ### `partition`
 
 ```cpp
-template<class T, class F> std::size_t partition([T; dyn]^ s, F pred) safe;
+template<class T, class F> constexpr std::size_t partition([T; dyn]^ s, F pred) safe;
 ```
 
 Moves the elements for which `pred` returns true to the start, and returns how many
@@ -1025,7 +1025,7 @@ assert((v == vector<int>{2, 4, 1, 3}));
 ### `swap_ranges`
 
 ```cpp
-template<class T> void swap_ranges([T; dyn]^ a, [T; dyn]^ b) noexcept safe;
+template<class T> constexpr void swap_ranges([T; dyn]^ a, [T; dyn]^ b) noexcept safe;
 ```
 
 Exchanges the elements of two slices, position by position.
@@ -1043,7 +1043,7 @@ assert((a == vector<int>{3, 4}) && (b == vector<int>{1, 2}));
 ### `try_swap_ranges`
 
 ```cpp
-template<class T> bool try_swap_ranges([T; dyn]^ a, [T; dyn]^ b) noexcept safe;
+template<class T> [[nodiscard]] constexpr bool try_swap_ranges([T; dyn]^ a, [T; dyn]^ b) noexcept safe;
 ```
 
 Does what `swap_ranges` does, and returns true. If the lengths differ, nothing is
@@ -1085,7 +1085,7 @@ assert((v == vector<int>{1, 2, 3}));  // the same elements
 
 ```cpp
 template<class T>
-void fill([T; dyn]^ s, const T^ value) safe requires(is_clone_v<T>);
+constexpr void fill([T; dyn]^ s, const T^ value) safe requires(is_clone_v<T>);
 ```
 
 Sets every element to a copy of `value`. Needs a `T` that can be copied.
@@ -1101,7 +1101,7 @@ assert((v == vector<int>{7, 7, 7}));
 ### `copy`
 
 ```cpp
-template<class T> void copy(const [T; dyn]^ src, [T; dyn]^ dst) safe;
+template<class T> constexpr void copy(const [T; dyn]^ src, [T; dyn]^ dst) safe;
 ```
 
 Copies each element of `src` over the one at the same position in `dst`. Use `subslice`
@@ -1120,7 +1120,7 @@ assert((to == vector<int>{0, 1, 2}));
 ### `try_copy`
 
 ```cpp
-template<class T> bool try_copy(const [T; dyn]^ src, [T; dyn]^ dst) safe;
+template<class T> [[nodiscard]] constexpr bool try_copy(const [T; dyn]^ src, [T; dyn]^ dst) safe;
 ```
 
 Does what `copy` does, and returns true. If the lengths differ, nothing is copied and
@@ -1142,7 +1142,7 @@ assert((to == vector<int>{0, 1, 2}));
 ### `contains`
 
 ```cpp
-template<class T> bool contains(const [T; dyn]^ s, const T^ value) safe;
+template<class T> constexpr bool contains(const [T; dyn]^ s, const T^ value) safe;
 ```
 
 Returns whether an element equals `value`. It looks at each element in turn.
@@ -1159,7 +1159,7 @@ assert(!contains(subslice(v.slice(), 0, 1), 2));
 
 ```cpp
 template<class T>
-optional<std::size_t> find(const [T; dyn]^ s, const T^ value) safe;
+constexpr optional<std::size_t> find(const [T; dyn]^ s, const T^ value) safe;
 ```
 
 Returns the position of the first element that equals `value`, or `.none`.
@@ -1176,7 +1176,7 @@ assert(find(v.slice(), 7).is_none());
 
 ```cpp
 template<class T>
-optional<std::size_t> search(const [T; dyn]^ s, const [T; dyn]^ part) safe;
+constexpr optional<std::size_t> search(const [T; dyn]^ s, const [T; dyn]^ part) safe;
 ```
 
 Returns the first position at which all the elements of `part` follow each other in `s`,
@@ -1193,7 +1193,7 @@ assert(search(v.slice(), part.slice()).or_panic() == 1);
 ### `equal_elements`
 
 ```cpp
-template<class T> bool equal_elements(const [T; dyn]^ a, const [T; dyn]^ b) safe;
+template<class T> constexpr bool equal_elements(const [T; dyn]^ a, const [T; dyn]^ b) safe;
 ```
 
 Returns whether both slices have the same length and equal elements. `==` doesn't work
@@ -1210,7 +1210,7 @@ assert(equal_elements(low, high));
 ### `starts_with`
 
 ```cpp
-template<class T> bool starts_with(const [T; dyn]^ s, const [T; dyn]^ part) safe;
+template<class T> constexpr bool starts_with(const [T; dyn]^ s, const [T; dyn]^ part) safe;
 ```
 
 Returns whether the first elements of `s` equal those of `part`.
@@ -1226,7 +1226,7 @@ assert(starts_with(v.slice(), part.slice()));
 ### `ends_with`
 
 ```cpp
-template<class T> bool ends_with(const [T; dyn]^ s, const [T; dyn]^ part) safe;
+template<class T> constexpr bool ends_with(const [T; dyn]^ s, const [T; dyn]^ part) safe;
 ```
 
 Returns whether the last elements of `s` equal those of `part`.
@@ -1243,7 +1243,7 @@ assert(ends_with(v.slice(), part.slice()));
 
 ```cpp
 template<class T>
-optional<std::size_t> mismatch(const [T; dyn]^ a, const [T; dyn]^ b) safe;
+constexpr optional<std::size_t> mismatch(const [T; dyn]^ a, const [T; dyn]^ b) safe;
 ```
 
 Returns the first position at which two slices differ, or `.none` if they are equal. If
@@ -1261,7 +1261,7 @@ assert(mismatch(a.slice(), a.slice()).is_none());
 ### `min_element`
 
 ```cpp
-template<class T> optional<std::size_t> min_element(const [T; dyn]^ s) safe;
+template<class T> constexpr optional<std::size_t> min_element(const [T; dyn]^ s) safe;
 ```
 
 Returns the position of the smallest element, or `.none` if there are no elements. If
@@ -1277,7 +1277,7 @@ assert(min_element(v.slice()).or_panic() == 1);
 ### `max_element`
 
 ```cpp
-template<class T> optional<std::size_t> max_element(const [T; dyn]^ s) safe;
+template<class T> constexpr optional<std::size_t> max_element(const [T; dyn]^ s) safe;
 ```
 
 Returns the position of the largest element, or `.none` if there are no elements. If
@@ -1319,9 +1319,9 @@ position in the slice or its length, but not a useful one.
 
 ```cpp
 template<class T>
-std::size_t lower_bound(const [T; dyn]^ s, const T^ value) safe;
+constexpr std::size_t lower_bound(const [T; dyn]^ s, const T^ value) safe;
 template<class T, class F>
-std::size_t lower_bound(const [T; dyn]^ s, const T^ value, F less) safe;
+constexpr std::size_t lower_bound(const [T; dyn]^ s, const T^ value, F less) safe;
 ```
 
 Returns the position of the first element that isn't less than `value`, or the length if
@@ -1339,9 +1339,9 @@ assert(lower_bound(v.slice(), 4) == 3);  // where 4 would go
 
 ```cpp
 template<class T>
-std::size_t upper_bound(const [T; dyn]^ s, const T^ value) safe;
+constexpr std::size_t upper_bound(const [T; dyn]^ s, const T^ value) safe;
 template<class T, class F>
-std::size_t upper_bound(const [T; dyn]^ s, const T^ value, F less) safe;
+constexpr std::size_t upper_bound(const [T; dyn]^ s, const T^ value, F less) safe;
 ```
 
 Returns the position of the first element that is greater than `value`, or the length if
@@ -1358,9 +1358,9 @@ assert(upper_bound(v.slice(), 3) == 3);
 
 ```cpp
 template<class T>
-bool binary_search(const [T; dyn]^ s, const T^ value) safe;
+constexpr bool binary_search(const [T; dyn]^ s, const T^ value) safe;
 template<class T, class F>
-bool binary_search(const [T; dyn]^ s, const T^ value, F less) safe;
+constexpr bool binary_search(const [T; dyn]^ s, const T^ value, F less) safe;
 ```
 
 Returns whether `value` is in the slice. `lower_bound` is the one that says where.
@@ -1377,10 +1377,10 @@ assert(!binary_search(v.slice(), 4));
 
 ```cpp
 template<class T>
-pair<std::size_t, std::size_t>
+constexpr pair<std::size_t, std::size_t>
 equal_range(const [T; dyn]^ s, const T^ value) safe;
 template<class T, class F>
-pair<std::size_t, std::size_t>
+constexpr pair<std::size_t, std::size_t>
 equal_range(const [T; dyn]^ s, const T^ value, F less) safe;
 ```
 
@@ -1399,7 +1399,7 @@ assert(range.first == 1 && range.second == 3);
 
 ```cpp
 template<class T, class V, class K>
-std::size_t lower_bound_by_key(const [T; dyn]^ s, const V^ value, K key) safe;
+constexpr std::size_t lower_bound_by_key(const [T; dyn]^ s, const V^ value, K key) safe;
 ```
 
 As `lower_bound`, in a slice sorted by what `key` returns for each element. `value` is
@@ -1418,7 +1418,7 @@ assert(lower_bound_by_key(v.slice(), 2, tens) == 1);
 
 ```cpp
 template<class T, class V, class K>
-std::size_t upper_bound_by_key(const [T; dyn]^ s, const V^ value, K key) safe;
+constexpr std::size_t upper_bound_by_key(const [T; dyn]^ s, const V^ value, K key) safe;
 ```
 
 As `upper_bound`, in a slice sorted by what `key` returns for each element.
@@ -1435,7 +1435,7 @@ assert(upper_bound_by_key(v.slice(), 2, tens) == 3);
 
 ```cpp
 template<class T, class P>
-std::size_t partition_point(const [T; dyn]^ s, P pred) safe;
+constexpr std::size_t partition_point(const [T; dyn]^ s, P pred) safe;
 ```
 
 In a slice where the elements for which `pred` returns true all come first, returns how

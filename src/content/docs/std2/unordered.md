@@ -42,7 +42,7 @@ that takes a `key_view_type`. In a map with `string` keys that is a
 ### `unordered_map`
 
 ```cpp
-unordered_map() safe;
+constexpr unordered_map() safe;
 explicit unordered_map(Hash hash) safe;
 unordered_map(initializer_list<map_entry<K, V>> ilist) safe;
 unordered_map(const unordered_map^ rhs) safe;
@@ -85,7 +85,7 @@ assert(m.size() == 2);
 ### `unordered_map::empty`
 
 ```cpp
-bool empty(const self^) noexcept safe;
+[[nodiscard]] bool empty(const self^) noexcept safe;
 ```
 
 Returns whether there are no entries.
@@ -222,7 +222,7 @@ assert(ages.size() == 1 && ages["Ada"] == 37);
 ### `unordered_map::try_insert`
 
 ```cpp
-expected<optional<V>, map_entry<K, V>> try_insert(self^, K key, V value) safe;
+[[nodiscard]] expected<optional<V>, map_entry<K, V>> try_insert(self^, K key, V value) safe;
 ```
 
 Inserts as `insert` does, with what `insert` returns in `.ok`. If memory runs
@@ -242,9 +242,9 @@ match (mut ages.try_insert(string("Ada"), 36)) {
 ### `unordered_map::try_get_or_insert`, `try_clone`, `try_reserve`
 
 ```cpp
-expected<V^, map_entry<K, V>> try_get_or_insert(self^, K key, V value) safe;
-optional<unordered_map> try_clone(const self^) safe;
-bool try_reserve(self^, size_type n) safe;
+[[nodiscard]] expected<V^, map_entry<K, V>> try_get_or_insert(self^, K key, V value) safe;
+[[nodiscard]] optional<unordered_map> try_clone(const self^) safe;
+[[nodiscard]] bool try_reserve(self^, size_type n) safe;
 ```
 
 Do what `get_or_insert`, `cpy` and `reserve` do, and report running out of
@@ -528,7 +528,7 @@ assert(m.hash_function()->seed == 12345);
 ### `unordered_set`
 
 ```cpp
-unordered_set() safe;
+constexpr unordered_set() safe;
 explicit unordered_set(Hash hash) safe;
 unordered_set(initializer_list<K> ilist) safe;
 unordered_set(const unordered_set^ rhs) safe;
@@ -572,7 +572,7 @@ assert(s.size() == 1);
 ### `unordered_set::empty`
 
 ```cpp
-bool empty(const self^) noexcept safe;
+[[nodiscard]] bool empty(const self^) noexcept safe;
 ```
 
 Returns whether there are no keys.
@@ -698,7 +698,7 @@ assert(names.size() == 1);
 ### `unordered_set::try_insert`
 
 ```cpp
-expected<bool, K> try_insert(self^, K key) safe;
+[[nodiscard]] expected<bool, K> try_insert(self^, K key) safe;
 ```
 
 Adds the key as `insert` does, with what `insert` returns in `.ok`. If memory
@@ -717,8 +717,8 @@ assert(seen.size() == 1);
 ### `unordered_set::try_clone`, `try_reserve`
 
 ```cpp
-optional<unordered_set> try_clone(const self^) safe;
-bool try_reserve(self^, size_type n) safe;
+[[nodiscard]] optional<unordered_set> try_clone(const self^) safe;
+[[nodiscard]] bool try_reserve(self^, size_type n) safe;
 ```
 
 Do what `cpy` and `reserve` do. If memory runs out, `try_clone` returns `.none`

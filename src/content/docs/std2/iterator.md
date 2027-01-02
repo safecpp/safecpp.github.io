@@ -31,15 +31,15 @@ slices and strings of std2 all give iterators. The functions in
 
 `iterator` is Rust's `Iterator`, and `make_iter` is its `IntoIterator`.
 
-Most programs only use iterators. To write one, implement `iterator` for a type
-of your own, as shown below.
+To write an iterator, implement `iterator` for a type of your own, as shown
+below.
 
 ## The `iterator` interface
 
 ### `next`
 
 ```cpp
-optional<item_type> next(self^) safe;
+constexpr optional<item_type> next(self^) safe;
 ```
 
 Returns the next item and steps past it, or returns `.none` if there are no more.
@@ -129,9 +129,9 @@ containers do.
 ### `iter`
 
 ```cpp
-iter_type      iter(const self^) safe;
-iter_mut_type  iter(self^) safe;
-into_iter_type iter(self) safe;
+constexpr iter_type      iter(const self^) safe;
+constexpr iter_mut_type  iter(self^) safe;
+constexpr into_iter_type iter(self) safe;
 ```
 
 Returns the iterator that a `for` loop steps. There are three, for a loop that

@@ -194,8 +194,8 @@ them when a value is handed to `std2::thread`.
 
 ## The std2 library
 
-`<std2.h>` ships with the compiler. It has safe versions of the containers
-and utilities you'd expect: `vector`, `string`, `string_view`, `map`,
+`<std2.h>` ships with the compiler. It has safe versions of the standard
+containers and utilities: `vector`, `string`, `string_view`, `map`,
 `unordered_map`, `deque`, `binary_heap`, `box`, `rc`, `arc`, `cell`,
 `ref_cell`, `mutex`, `thread`, `optional`, `expected`, and formatting with
 `std2::format` and `std2::println`. Generic code uses the core interfaces:

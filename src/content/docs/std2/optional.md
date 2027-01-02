@@ -88,7 +88,7 @@ assert(add(.some(1), .none).is_none());
 ### `is_some`
 
 ```cpp
-bool is_some(const self^) noexcept safe;
+constexpr bool is_some(const self^) noexcept safe;
 ```
 
 Returns whether there is a value.
@@ -103,7 +103,7 @@ assert(o.is_some());
 ### `is_none`
 
 ```cpp
-bool is_none(const self^) noexcept safe;
+constexpr bool is_none(const self^) noexcept safe;
 ```
 
 Returns whether there is no value.
@@ -118,7 +118,7 @@ assert(o.is_none());
 ### `operator==`
 
 ```cpp
-bool operator==(const self^, const optional^ rhs) safe;
+constexpr bool operator==(const self^, const optional^ rhs) safe;
 ```
 
 Returns whether both are `.none` or both hold equal values.
@@ -137,7 +137,7 @@ assert(a == b && a != c);
 ### `or_panic`
 
 ```cpp
-T or_panic(self) noexcept safe;
+constexpr T or_panic(self) noexcept safe;
 ```
 
 Returns the value. Use it where the value can only be missing if the program
@@ -155,7 +155,7 @@ assert(s == "text");
 ### `expect`
 
 ```cpp
-T expect(self, str msg) noexcept safe;
+constexpr T expect(self, str msg) noexcept safe;
 ```
 
 As `or_panic`, with your own message for the panic. The message should say why
@@ -173,7 +173,7 @@ assert(last == 2);
 ### `unwrap`
 
 ```cpp
-[[deprecated("use or_panic()")]] T unwrap(self) noexcept safe;
+constexpr [[deprecated("use or_panic()")]] T unwrap(self) noexcept safe;
 ```
 
 The old name of `or_panic`. The compiler warns when it is used.
@@ -189,7 +189,7 @@ assert(o.unwrap() == 5);  // warning: use or_panic()
 ### `unwrap_or`
 
 ```cpp
-T unwrap_or(self, T fallback) noexcept safe;
+constexpr T unwrap_or(self, T fallback) noexcept safe;
 ```
 
 Returns the value, or `fallback` if there is none.
@@ -204,7 +204,7 @@ assert(width.unwrap_or(80) == 80);
 ### `unwrap_or_else`
 
 ```cpp
-template<class F> T unwrap_or_else(self, F f) safe;
+template<class F> constexpr T unwrap_or_else(self, F f) safe;
 ```
 
 Returns the value, or what `f()` returns if there is none. `f` is only called
@@ -223,7 +223,7 @@ assert(s == "unnamed");
 ### `ok_or`
 
 ```cpp
-template<class E> expected<T, E> ok_or(self, E e) noexcept safe;
+template<class E> constexpr expected<T, E> ok_or(self, E e) noexcept safe;
 ```
 
 Returns `.ok` with the value, or `.err(e)` if there is none. Use it to say why
@@ -241,7 +241,7 @@ assert(e == "no port given");
 ### `ok_or_else`
 
 ```cpp
-template<class F> auto ok_or_else(self, F f) safe -> expected<T, decltype(f())>;
+template<class F> constexpr auto ok_or_else(self, F f) safe -> expected<T, decltype(f())>;
 ```
 
 As `ok_or`, but the error is what `f()` returns, and `f` is only called if there
@@ -264,7 +264,7 @@ These use up the optional and return another one.
 
 ```cpp
 template<class F>
-auto map(self, F f) safe -> optional<decltype(f(std::declval<T>()))>;
+constexpr auto map(self, F f) safe -> optional<decltype(f(std::declval<T>()))>;
 ```
 
 Passes the value through `f`. `.none` stays `.none`, and `f` isn't called. The
@@ -282,7 +282,7 @@ assert(half.or_panic() == 0.5);
 
 ```cpp
 template<class F>
-auto and_then(self, F f) safe -> decltype(f(std::declval<T>()));
+constexpr auto and_then(self, F f) safe -> decltype(f(std::declval<T>()));
 ```
 
 As `map`, for an `f` that returns an optional itself. It joins steps that may
@@ -303,7 +303,7 @@ assert(six.and_then(half).and_then(half).is_none());  // 3 is odd
 ### `filter`
 
 ```cpp
-template<class F> optional<T> filter(self, F keep) safe;
+template<class F> constexpr optional<T> filter(self, F keep) safe;
 ```
 
 Keeps the value if `keep` returns true for it, and otherwise drops it and
@@ -323,7 +323,7 @@ assert(b.filter(positive).is_none());
 ### `and_`
 
 ```cpp
-template<class U> optional<U> and_(self, optional<U> other) safe;
+template<class U> constexpr optional<U> and_(self, optional<U> other) safe;
 ```
 
 Returns `other` if this optional holds a value, and `.none` otherwise. The value
@@ -342,7 +342,7 @@ assert(s == "Ada");
 ### `or_`
 
 ```cpp
-optional<T> or_(self, optional<T> other) safe;
+constexpr optional<T> or_(self, optional<T> other) safe;
 ```
 
 Returns this optional if it holds a value, and `other` otherwise. The name ends
@@ -359,7 +359,7 @@ assert(from_user.or_(from_file).or_panic() == 2);
 ### `or_else`
 
 ```cpp
-template<class F> optional<T> or_else(self, F f) safe;
+template<class F> constexpr optional<T> or_else(self, F f) safe;
 ```
 
 As `or_`, but the other optional is what `f()` returns, and `f` is only called if
@@ -376,7 +376,7 @@ assert(cached.or_else(compute).or_panic() == 42);
 ### `zip`
 
 ```cpp
-template<class U> optional<pair<T, U>> zip(self, optional<U> other) safe;
+template<class U> constexpr optional<pair<T, U>> zip(self, optional<U> other) safe;
 ```
 
 Returns both values as a `pair` if both optionals hold one, and `.none`
@@ -396,7 +396,7 @@ assert(size.first == 3 && size.second == 4);
 ### `as_ref`
 
 ```cpp
-optional<const T^> as_ref(const self^) noexcept safe;
+constexpr optional<const T^> as_ref(const self^) noexcept safe;
 ```
 
 Returns an optional that holds a borrow of the value, which stays where it is.
@@ -414,7 +414,7 @@ assert(o.is_some());  // the string is still there
 ### `as_mut`
 
 ```cpp
-optional<T^> as_mut(self^) noexcept safe;
+constexpr optional<T^> as_mut(self^) noexcept safe;
 ```
 
 As `as_ref`, with a borrow through which the value can be changed.
@@ -433,7 +433,7 @@ assert(s == "text!");
 ### `take`
 
 ```cpp
-optional<T> take(self^) noexcept safe;
+constexpr optional<T> take(self^) noexcept safe;
 ```
 
 Returns what the optional holds and leaves `.none` in it. This is how to move a
@@ -453,7 +453,7 @@ assert(s == "text");
 ### `take_if`
 
 ```cpp
-template<class P> optional<T> take_if(self^, P p) safe
+template<class P> constexpr optional<T> take_if(self^, P p) safe
   requires FnMut<P, bool, T>;
 ```
 
@@ -473,7 +473,7 @@ assert(o.is_none());
 ### `replace`
 
 ```cpp
-optional<T> replace(self^, T value) safe;
+constexpr optional<T> replace(self^, T value) safe;
 ```
 
 Stores `value` and returns what the optional held before.
@@ -490,7 +490,7 @@ assert(o == optional<int>(.some(2)));
 ### `insert`
 
 ```cpp
-T^ insert(self^, T value) safe;
+constexpr T^ insert(self^, T value) safe;
 ```
 
 Stores `value`, drops what was there, and returns a borrow of the new value.
@@ -507,7 +507,7 @@ assert(o == optional<int>(.some(2)));
 ### `get_or_insert`
 
 ```cpp
-T^ get_or_insert(self^, T value) safe;
+constexpr T^ get_or_insert(self^, T value) safe;
 ```
 
 Returns a borrow of the value, after storing `value` if there was none. If

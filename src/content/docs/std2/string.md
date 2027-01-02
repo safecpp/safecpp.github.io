@@ -37,7 +37,7 @@ In the declarations below, `value_type` is `CharT`, and `size_type` is
 ### `basic_string`
 
 ```cpp
-basic_string() safe;
+constexpr basic_string() safe;
 explicit basic_string(string_constant<value_type> sc) safe;
 explicit basic_string(basic_string_view<value_type> sv) safe;
 explicit basic_string(const [value_type; dyn]^ init) safe;
@@ -177,7 +177,7 @@ assert(s.capacity() >= 3);
 ### `empty`
 
 ```cpp
-bool empty(const self^) noexcept safe;
+[[nodiscard]] bool empty(const self^) noexcept safe;
 ```
 
 Returns whether there is no text.
@@ -438,8 +438,8 @@ from the view to keep the part after the string changes.
 ### `substr`
 
 ```cpp
-basic_string_view<value_type> substr(const self^, size_type pos,
-                                     size_type n = size_type(-1)) safe;
+[[nodiscard]] basic_string_view<value_type> substr(const self^, size_type pos,
+                                                   size_type n = size_type(-1)) safe;
 ```
 
 Returns the `n` code units from `pos` on, or fewer if the text ends before that.
@@ -456,7 +456,7 @@ assert(s.substr(0, 3) == "one");
 ### `checked_substr`
 
 ```cpp
-optional<basic_string_view<value_type>> checked_substr(
+[[nodiscard]] optional<basic_string_view<value_type>> checked_substr(
     const self^, size_type pos, size_type n = size_type(-1)) noexcept safe;
 ```
 
@@ -474,7 +474,7 @@ assert(s.checked_substr(8).is_none());  // past the end
 ### `trim`
 
 ```cpp
-basic_string_view<value_type> trim(const self^) noexcept safe;
+[[nodiscard]] basic_string_view<value_type> trim(const self^) noexcept safe;
 ```
 
 Returns the text without the ASCII white space at both ends.
@@ -489,7 +489,7 @@ assert(s.trim() == "a b");
 ### `trim_start`
 
 ```cpp
-basic_string_view<value_type> trim_start(const self^) noexcept safe;
+[[nodiscard]] basic_string_view<value_type> trim_start(const self^) noexcept safe;
 ```
 
 Returns the text without the white space at the start.
@@ -504,7 +504,7 @@ assert(s.trim_start() == "a ");
 ### `trim_end`
 
 ```cpp
-basic_string_view<value_type> trim_end(const self^) noexcept safe;
+[[nodiscard]] basic_string_view<value_type> trim_end(const self^) noexcept safe;
 ```
 
 Returns the text without the white space at the end.
@@ -754,7 +754,7 @@ assert(s.empty() && s.capacity() >= 100);
 ### `try_reserve`
 
 ```cpp
-bool try_reserve(self^, size_type n) noexcept safe;
+[[nodiscard]] bool try_reserve(self^, size_type n) noexcept safe;
 ```
 
 Makes the capacity at least `n`, as `reserve` does, and returns true. If the memory
@@ -773,7 +773,7 @@ assert(s.empty() && s.capacity() >= 100);
 ### `try_append`
 
 ```cpp
-bool try_append(self^, basic_string_view<value_type> rhs) noexcept safe;
+[[nodiscard]] bool try_append(self^, basic_string_view<value_type> rhs) noexcept safe;
 ```
 
 Adds text at the end, as `append` does, and returns true. If the string can't grow
@@ -793,10 +793,10 @@ else
 ### `try_insert`, `try_push`, `try_push_back`, `try_resize`
 
 ```cpp
-bool try_insert(self^, size_type pos, basic_string_view<value_type> text) noexcept safe;
-bool try_push(self^, char32_t c) noexcept safe;
-bool try_push_back(self^, value_type c) noexcept safe;
-bool try_resize(self^, size_type n, value_type c = value_type()) noexcept safe;
+[[nodiscard]] bool try_insert(self^, size_type pos, basic_string_view<value_type> text) noexcept safe;
+[[nodiscard]] bool try_push(self^, char32_t c) noexcept safe;
+[[nodiscard]] bool try_push_back(self^, value_type c) noexcept safe;
+[[nodiscard]] bool try_resize(self^, size_type n, value_type c = value_type()) noexcept safe;
 ```
 
 Do what `insert`, `push`, `push_back` and `resize` do, and return true. Where
@@ -820,7 +820,7 @@ assert(mut s.try_resize(4) && s == "abcd");
 ### `try_clone`
 
 ```cpp
-optional<basic_string> try_clone(const self^) noexcept safe;
+[[nodiscard]] optional<basic_string> try_clone(const self^) noexcept safe;
 ```
 
 Returns a copy of the string, as `cpy s` makes, or `.none` if memory runs out;
@@ -839,10 +839,10 @@ match (s.try_clone()) {
 ### `try_assign`, `try_replace`, `try_shrink_to_fit`
 
 ```cpp
-bool try_assign(self^, basic_string_view<value_type> rhs) noexcept safe;
-bool try_replace(self^, size_type pos, size_type n,
-                 basic_string_view<value_type> text) noexcept safe;
-bool try_shrink_to_fit(self^) noexcept safe;
+[[nodiscard]] bool try_assign(self^, basic_string_view<value_type> rhs) noexcept safe;
+[[nodiscard]] bool try_replace(self^, size_type pos, size_type n,
+                               basic_string_view<value_type> text) noexcept safe;
+[[nodiscard]] bool try_shrink_to_fit(self^) noexcept safe;
 ```
 
 Do what `assign`, `replace` and `shrink_to_fit` do, and return true. Where those
@@ -866,8 +866,8 @@ if (mut s.try_shrink_to_fit()) assert(s.capacity() == s.size());
 ### `try_to_upper`, `try_to_lower`
 
 ```cpp
-optional<basic_string> try_to_upper(const self^) noexcept safe;
-optional<basic_string> try_to_lower(const self^) noexcept safe;
+[[nodiscard]] optional<basic_string> try_to_upper(const self^) noexcept safe;
+[[nodiscard]] optional<basic_string> try_to_lower(const self^) noexcept safe;
 ```
 
 Return what `to_upper` and `to_lower` return, or `.none` if memory runs out for
@@ -920,7 +920,7 @@ assert(longer == "one two" && s == "one");
 ### `to_upper`
 
 ```cpp
-basic_string to_upper(const self^) safe;
+[[nodiscard]] basic_string to_upper(const self^) safe;
 ```
 
 Returns a copy in which the letters `a` to `z` are capitals. Other letters, such as
@@ -936,7 +936,7 @@ assert(s.to_upper() == "CAFé 1");
 ### `to_lower`
 
 ```cpp
-basic_string to_lower(const self^) safe;
+[[nodiscard]] basic_string to_lower(const self^) safe;
 ```
 
 Returns a copy in which the letters `A` to `Z` are small letters. Other letters stay
@@ -952,8 +952,8 @@ assert(s.to_lower() == "hello");
 ### `replace_all`
 
 ```cpp
-basic_string replace_all(const self^, basic_string_view<value_type> from,
-                         basic_string_view<value_type> to) safe;
+[[nodiscard]] basic_string replace_all(const self^, basic_string_view<value_type> from,
+                                       basic_string_view<value_type> to) safe;
 ```
 
 Returns a copy in which each `from` is replaced by `to`.
@@ -990,7 +990,7 @@ assert(to_string(true) == "true");
 ### `try_to_string`
 
 ```cpp
-template<class T> optional<string> try_to_string(T value) noexcept safe;
+template<class T> [[nodiscard]] optional<string> try_to_string(T value) noexcept safe;
 ```
 
 Returns what `to_string` returns, or `.none` if memory runs out for the text;
@@ -1010,8 +1010,8 @@ assert(try_to_string(true).or_panic() == "true");
 ### `parse`
 
 ```cpp
-template<class T> expected<T, parse_error> parse(string_view s) safe;
-template<class T> expected<T, parse_error> parse(string_view s, int base) safe;
+template<class T> constexpr expected<T, parse_error> parse(string_view s) safe;
+template<class T> constexpr expected<T, parse_error> parse(string_view s, int base) safe;
 ```
 
 Reads a number of type `T` from text. All of the text has to be the number, so trim
@@ -1054,7 +1054,7 @@ other character, the tests are false.
 ### `is_ascii_digit`
 
 ```cpp
-template<class C> bool is_ascii_digit(C c) noexcept safe;
+template<class C> constexpr bool is_ascii_digit(C c) noexcept safe;
 ```
 
 Returns whether `c` is one of `0` to `9`.
@@ -1069,7 +1069,7 @@ assert(!is_ascii_digit('a'));
 ### `is_ascii_hexdigit`
 
 ```cpp
-template<class C> bool is_ascii_hexdigit(C c) noexcept safe;
+template<class C> constexpr bool is_ascii_hexdigit(C c) noexcept safe;
 ```
 
 Returns whether `c` is one of `0` to `9`, `a` to `f` or `A` to `F`.
@@ -1084,7 +1084,7 @@ assert(!is_ascii_hexdigit('g'));
 ### `is_ascii_alphabetic`
 
 ```cpp
-template<class C> bool is_ascii_alphabetic(C c) noexcept safe;
+template<class C> constexpr bool is_ascii_alphabetic(C c) noexcept safe;
 ```
 
 Returns whether `c` is an ASCII letter.
@@ -1099,7 +1099,7 @@ assert(!is_ascii_alphabetic(U'é'));  // a letter, but not in ASCII
 ### `is_ascii_alphanumeric`
 
 ```cpp
-template<class C> bool is_ascii_alphanumeric(C c) noexcept safe;
+template<class C> constexpr bool is_ascii_alphanumeric(C c) noexcept safe;
 ```
 
 Returns whether `c` is an ASCII letter or digit.
@@ -1114,7 +1114,7 @@ assert(!is_ascii_alphanumeric('_'));
 ### `is_ascii_uppercase`
 
 ```cpp
-template<class C> bool is_ascii_uppercase(C c) noexcept safe;
+template<class C> constexpr bool is_ascii_uppercase(C c) noexcept safe;
 ```
 
 Returns whether `c` is one of `A` to `Z`.
@@ -1129,7 +1129,7 @@ assert(!is_ascii_uppercase('q'));
 ### `is_ascii_lowercase`
 
 ```cpp
-template<class C> bool is_ascii_lowercase(C c) noexcept safe;
+template<class C> constexpr bool is_ascii_lowercase(C c) noexcept safe;
 ```
 
 Returns whether `c` is one of `a` to `z`.
@@ -1144,7 +1144,7 @@ assert(!is_ascii_lowercase('Q'));
 ### `is_ascii_punctuation`
 
 ```cpp
-template<class C> bool is_ascii_punctuation(C c) noexcept safe;
+template<class C> constexpr bool is_ascii_punctuation(C c) noexcept safe;
 ```
 
 Returns whether `c` is a visible ASCII character that is neither a letter nor a digit.
@@ -1159,7 +1159,7 @@ assert(!is_ascii_punctuation(' '));
 ### `is_ascii_whitespace`
 
 ```cpp
-template<class C> bool is_ascii_whitespace(C c) noexcept safe;
+template<class C> constexpr bool is_ascii_whitespace(C c) noexcept safe;
 ```
 
 Returns whether `c` is white space that `trim` removes. Unlike in Rust, that includes
@@ -1175,7 +1175,7 @@ assert(!is_ascii_whitespace('x'));
 ### `to_ascii_uppercase`
 
 ```cpp
-template<class C> C to_ascii_uppercase(C c) noexcept safe;
+template<class C> constexpr C to_ascii_uppercase(C c) noexcept safe;
 ```
 
 Returns the capital of a small ASCII letter, and every other character as it is.
@@ -1190,7 +1190,7 @@ assert(to_ascii_uppercase('1') == '1');
 ### `to_ascii_lowercase`
 
 ```cpp
-template<class C> C to_ascii_lowercase(C c) noexcept safe;
+template<class C> constexpr C to_ascii_lowercase(C c) noexcept safe;
 ```
 
 Returns the small letter of an ASCII capital, and every other character as it is.
@@ -1204,7 +1204,7 @@ assert(to_ascii_lowercase('A') == 'a');
 ### `to_digit`
 
 ```cpp
-template<class C> optional<unsigned> to_digit(C c, unsigned base = 10) safe;
+template<class C> constexpr optional<unsigned> to_digit(C c, unsigned base = 10) safe;
 ```
 
 Returns the value of a digit, or `.none` if `c` isn't a digit in that base. Letters
@@ -1228,7 +1228,7 @@ a `string_view` of those panics. These two functions don't.
 
 ```cpp
 template<class CharT>
-auto checked_string_view/(a)(const [CharT; dyn]^/a units) noexcept safe
+[[nodiscard]] constexpr auto checked_string_view/(a)(const [CharT; dyn]^/a units) noexcept safe
   -> optional<basic_string_view<CharT>/a>;
 ```
 
@@ -1271,7 +1271,7 @@ types.
 ### `operator""sv2`
 
 ```cpp
-auto operator""sv2(const char* p, std::size_t len) noexcept safe -> string_view/static;
+constexpr auto operator""sv2(const char* p, std::size_t len) noexcept safe -> string_view/static;
 ```
 
 Makes a literal a `string_view`. A plain literal converts to a view where one is

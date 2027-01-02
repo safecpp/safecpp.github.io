@@ -12,8 +12,9 @@ template<class K+, class V+, class Less = less<K>> class map;
 
 Use `map` when the order of the keys matters: to go through them in order, or
 to find the entries between two keys. If it doesn't, `unordered_map` is
-faster. If the map is filled once and then only searched, `flat_map` is a
-little faster too. It is Rust's `BTreeMap<K, V>` and `std::map<K, V>`.
+faster. If the map is filled once and then only searched, `flat_map` keeps
+the entries in one block of memory and gives them as a slice. It is Rust's
+`BTreeMap<K, V>` and `std::map<K, V>`.
 
 The time of a lookup, an insertion or a removal grows with the logarithm of
 the size.
@@ -67,7 +68,7 @@ assert(copy.value == "one!");
 ### `map`
 
 ```cpp
-map() safe;
+constexpr map() safe;
 explicit map(Less order) safe;
 map(initializer_list<map_entry<K, V>> ilist) safe;
 map(const map^ rhs) safe;
@@ -151,7 +152,7 @@ assert(m.size() == 2);
 ### `empty`
 
 ```cpp
-bool empty(const self^) noexcept safe;
+[[nodiscard]] bool empty(const self^) noexcept safe;
 ```
 
 Returns whether there are no entries.
@@ -407,7 +408,7 @@ assert(ages.size() == 1 && ages["Ada"] == 37);
 ### `try_insert`
 
 ```cpp
-expected<optional<V>, map_entry<K, V>> try_insert(self^, K key, V value) safe;
+[[nodiscard]] expected<optional<V>, map_entry<K, V>> try_insert(self^, K key, V value) safe;
 ```
 
 Inserts as `insert` does, with what `insert` returns in `.ok`. If memory runs
@@ -427,8 +428,8 @@ match (mut ages.try_insert(string("Ada"), 36)) {
 ### `try_get_or_insert`, `try_clone`
 
 ```cpp
-expected<V^, map_entry<K, V>> try_get_or_insert(self^, K key, V value) safe;
-optional<map> try_clone(const self^) safe;
+[[nodiscard]] expected<V^, map_entry<K, V>> try_get_or_insert(self^, K key, V value) safe;
+[[nodiscard]] optional<map> try_clone(const self^) safe;
 ```
 
 `try_get_or_insert` borrows the key's value as `get_or_insert` does. If memory

@@ -40,7 +40,7 @@ ends too early.
 ### `cell`
 
 ```cpp
-explicit cell(T t) noexcept safe;
+constexpr explicit cell(T t) noexcept safe;
 ```
 
 Makes a cell that holds `t`. `T` has to be a type that is copied by copying its
@@ -60,7 +60,7 @@ assert(c.get() == 1 && copy.get() == 2);
 ### `cell::get`
 
 ```cpp
-T get(const self^) safe;
+constexpr T get(const self^) safe;
 ```
 
 Returns a copy of the value.
@@ -77,7 +77,7 @@ assert(value == 5);  // a copy, so it doesn't follow the cell
 ### `cell::set`
 
 ```cpp
-void set(const self^, T t) safe;
+constexpr void set(const self^, T t) safe;
 ```
 
 Puts `t` in place of the value. It takes a shared borrow of the cell, so it can
@@ -106,7 +106,7 @@ assert(p.views.get() == 2);
 ### `cell::replace`
 
 ```cpp
-T replace(const self^, T t) noexcept safe;
+constexpr T replace(const self^, T t) noexcept safe;
 ```
 
 Puts `t` in place of the value and returns the old one.
@@ -148,7 +148,7 @@ assert(*shared.borrow() == "Ada Lovelace");
 ### `ref_cell::borrow`
 
 ```cpp
-ref borrow(const self^) noexcept safe;
+[[nodiscard]] constexpr ref borrow(const self^) noexcept safe;
 ```
 
 Borrows the value for reading. `*` on the result gives the value, and the borrow
@@ -168,7 +168,7 @@ assert(*a + *b == 20);
 ### `ref_cell::try_borrow`
 
 ```cpp
-optional<ref> try_borrow(const self^) noexcept safe;
+[[nodiscard]] constexpr optional<ref> try_borrow(const self^) noexcept safe;
 ```
 
 As `borrow`, but returns `.none` if the value is borrowed for writing.
@@ -186,7 +186,7 @@ assert(c.try_borrow().is_none());
 ### `ref_cell::borrow_mut`
 
 ```cpp
-ref_mut borrow_mut(const self^) noexcept safe;
+[[nodiscard]] constexpr ref_mut borrow_mut(const self^) noexcept safe;
 ```
 
 Borrows the value for writing. No other borrow can be made until the result is
@@ -208,7 +208,7 @@ assert(*c.borrow() == 11);
 ### `ref_cell::try_borrow_mut`
 
 ```cpp
-optional<ref_mut> try_borrow_mut(const self^) noexcept safe;
+[[nodiscard]] constexpr optional<ref_mut> try_borrow_mut(const self^) noexcept safe;
 ```
 
 As `borrow_mut`, but returns `.none` if the value is borrowed.
@@ -227,7 +227,7 @@ assert(c.try_borrow_mut().is_some());
 ### `ref_cell::get_mut`
 
 ```cpp
-T^ get_mut(self^) noexcept safe;
+constexpr T^ get_mut(self^) noexcept safe;
 ```
 
 Gives the value for writing when you have the cell itself, or a mutable borrow
@@ -272,7 +272,7 @@ assert(c.try_borrow_mut().is_some());
 ### `ref::operator*`
 
 ```cpp
-const T^ operator*(const self^) noexcept safe;
+constexpr const T^ operator*(const self^) noexcept safe;
 ```
 
 Gives the value, for reading.
@@ -288,8 +288,8 @@ assert((*r).size() == 4);
 ### `ref_mut::operator*`
 
 ```cpp
-const T^ operator*(const self^) noexcept safe;
-T^ operator*(self^) noexcept safe;
+constexpr const T^ operator*(const self^) noexcept safe;
+constexpr T^ operator*(self^) noexcept safe;
 ```
 
 Gives the value, to read with `*m` or to change with `*mut m`. A `ref_mut` is
@@ -311,7 +311,7 @@ assert(*m == 2);
 
 ```cpp
 unsafe_cell() = default;
-explicit unsafe_cell(T t) noexcept safe;
+constexpr explicit unsafe_cell(T t) noexcept safe;
 ```
 
 Makes a cell that holds a default value or `t`. Copying the cell copies the
@@ -331,7 +331,7 @@ unsafe {
 ### `unsafe_cell::get`
 
 ```cpp
-T* get(const self^) noexcept safe;
+constexpr T* get(const self^) noexcept safe;
 ```
 
 Returns a pointer to the value, through which it can be changed. Getting the

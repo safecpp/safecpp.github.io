@@ -6,8 +6,9 @@ description: What works, what doesn't, and what may change in Safe C++ for Clang
 Safe C++ for Clang is experimental software. Don't build what you ship with it, and
 don't rely on it for security.
 
-- **Not proven sound.** It is [tested hard](/evidence/), but a program it
-  accepts may still have a memory-safety bug it should have caught.
+- **Not proven sound.** A program it accepts may still have a memory-safety
+  bug it should have caught. [Evidence](/evidence/) lists what it is tested
+  against.
 - **Still changing.** Syntax and std2 can change between versions without
   notice.
 - **Mostly one platform.** Linux on x86-64 is where it is developed and

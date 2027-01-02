@@ -14,7 +14,7 @@ namespace this_thread { }
 There are three ways to start a thread:
 
 - `thread::scope` runs a few functions, each on a thread of its own, and waits for
-  all of them. The functions may borrow local variables. Prefer it when it fits.
+  all of them. The functions may borrow local variables.
 - `thread::spawn` starts one thread and gives its result later.
 - The `thread` constructor starts one thread that has no result.
 

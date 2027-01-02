@@ -309,10 +309,10 @@ assert(chrono::nanoseconds(7) / 2 == chrono::nanoseconds(3));
 ### `duration::checked_add`, `checked_sub`, `checked_mul`, `checked_div`
 
 ```cpp
-constexpr optional<duration> checked_add(self, duration rhs) noexcept safe;
-constexpr optional<duration> checked_sub(self, duration rhs) noexcept safe;
-constexpr optional<duration> checked_mul(self, std::int64_t n) noexcept safe;
-constexpr optional<duration> checked_div(self, std::int64_t n) noexcept safe;
+[[nodiscard]] constexpr optional<duration> checked_add(self, duration rhs) noexcept safe;
+[[nodiscard]] constexpr optional<duration> checked_sub(self, duration rhs) noexcept safe;
+[[nodiscard]] constexpr optional<duration> checked_mul(self, std::int64_t n) noexcept safe;
+[[nodiscard]] constexpr optional<duration> checked_div(self, std::int64_t n) noexcept safe;
 ```
 
 Calculates what `+`, `-`, `*` and `/` do, and returns `.none` where the
@@ -389,7 +389,7 @@ assert(day_later - epoch == chrono::hours(24));
 ### `time_point::time_since_epoch`
 
 ```cpp
-duration time_since_epoch(self) noexcept safe;
+constexpr duration time_since_epoch(self) noexcept safe;
 ```
 
 Returns the span from the clock's epoch to this point. It is negative for a
@@ -405,8 +405,8 @@ assert(t.time_since_epoch() == chrono::seconds(90));
 ### `time_point::operator-`
 
 ```cpp
-duration operator-(self, time_point rhs) noexcept safe;
-time_point operator-(self, duration d) noexcept safe;
+constexpr duration operator-(self, time_point rhs) noexcept safe;
+constexpr time_point operator-(self, duration d) noexcept safe;
 ```
 
 Subtracting a point gives the span between the two, negative if `rhs` is the
@@ -427,7 +427,7 @@ assert(end - chrono::seconds(5) == start);
 ### `time_point::operator+`
 
 ```cpp
-time_point operator+(self, duration d) noexcept safe;
+constexpr time_point operator+(self, duration d) noexcept safe;
 ```
 
 Gives the point that is `d` later. This is how to make a deadline.
@@ -444,7 +444,7 @@ assert(deadline > now);
 ### `time_point::operator==`
 
 ```cpp
-bool operator==(self, time_point rhs) noexcept safe;
+constexpr bool operator==(self, time_point rhs) noexcept safe;
 ```
 
 Returns whether both are the same point. `!=` works too.
@@ -460,10 +460,10 @@ assert(t != t + chrono::nanoseconds(1));
 ### `time_point::operator<`, `<=`, `>`, `>=`
 
 ```cpp
-bool operator<(self, time_point rhs) noexcept safe;
-bool operator<=(self, time_point rhs) noexcept safe;
-bool operator>(self, time_point rhs) noexcept safe;
-bool operator>=(self, time_point rhs) noexcept safe;
+constexpr bool operator<(self, time_point rhs) noexcept safe;
+constexpr bool operator<=(self, time_point rhs) noexcept safe;
+constexpr bool operator>(self, time_point rhs) noexcept safe;
+constexpr bool operator>=(self, time_point rhs) noexcept safe;
 ```
 
 Compare two points. The earlier one is the lesser.

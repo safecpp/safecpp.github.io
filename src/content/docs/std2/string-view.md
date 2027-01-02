@@ -35,9 +35,9 @@ In the declarations below, `value_type` is `CharT`, and `size_type` is
 ### `basic_string_view`
 
 ```cpp
-basic_string_view(string_constant<value_type> sc) noexcept safe;
-basic_string_view(const [value_type; dyn]^/a str) safe;
-basic_string_view(const [value_type; dyn]^/a str, no_utf_check) noexcept;
+constexpr basic_string_view(string_constant<value_type> sc) noexcept safe;
+constexpr basic_string_view(const [value_type; dyn]^/a str) safe;
+constexpr basic_string_view(const [value_type; dyn]^/a str, no_utf_check) noexcept;
 basic_string_view() = delete;
 ```
 
@@ -72,7 +72,7 @@ assert(v == "ok");
 ### `is_valid_utf`
 
 ```cpp
-static bool is_valid_utf(const [value_type; dyn]^ units) noexcept safe;
+static constexpr bool is_valid_utf(const [value_type; dyn]^ units) noexcept safe;
 ```
 
 Returns whether the code units are well-formed UTF, so that a view can be made of
@@ -92,7 +92,7 @@ assert(!string_view::is_valid_utf(bytes.slice()));
 ### `size`
 
 ```cpp
-size_type size(self) noexcept safe;
+constexpr size_type size(self) noexcept safe;
 ```
 
 Returns the length in code units, not in characters.
@@ -107,7 +107,7 @@ assert(string_view("é").size() == 2);  // one character, two bytes
 ### `empty`
 
 ```cpp
-bool empty(self) noexcept safe;
+[[nodiscard]] constexpr bool empty(self) noexcept safe;
 ```
 
 Returns whether there is no text.
@@ -122,7 +122,7 @@ assert(!string_view("a").empty());
 ### `slice`
 
 ```cpp
-const [value_type; dyn]^/a slice(self) noexcept safe;
+constexpr const [value_type; dyn]^/a slice(self) noexcept safe;
 ```
 
 Gives the code units as a slice. A view has no `operator[]`, so this is how to
@@ -138,7 +138,7 @@ assert(v.slice()[1] == 'b');
 ### `data`
 
 ```cpp
-const value_type* data(self) noexcept safe;
+constexpr const value_type* data(self) noexcept safe;
 ```
 
 Returns a pointer to the first code unit, for calling C functions together with
@@ -156,7 +156,7 @@ unsafe { assert(p[2] == 'c'); }
 ### `is_char_boundary`
 
 ```cpp
-bool is_char_boundary(self, size_type i) noexcept safe;
+constexpr bool is_char_boundary(self, size_type i) noexcept safe;
 ```
 
 Returns whether a character starts at position `i`, or the text ends there. Those
@@ -175,7 +175,7 @@ assert(v.is_char_boundary(3));
 ### `is_ascii`
 
 ```cpp
-bool is_ascii(self) noexcept safe;
+constexpr bool is_ascii(self) noexcept safe;
 ```
 
 Returns whether every character is an ASCII one. In such text, each character is one
@@ -193,7 +193,7 @@ assert(!string_view("café").is_ascii());
 ### `operator==`
 
 ```cpp
-bool operator==(self, basic_string_view rhs) noexcept safe;
+constexpr bool operator==(self, basic_string_view rhs) noexcept safe;
 ```
 
 Returns whether both have the same text. `!=` works too. A literal or a `string` can
@@ -210,8 +210,8 @@ assert(v != "abd");
 ### `operator<`, `>`, `<=`, `>=`
 
 ```cpp
-bool operator<(self, basic_string_view rhs) noexcept safe;
-bool operator>(self, basic_string_view rhs) noexcept safe;
+constexpr bool operator<(self, basic_string_view rhs) noexcept safe;
+constexpr bool operator>(self, basic_string_view rhs) noexcept safe;
 ```
 
 Compares in dictionary order by the numbers of the code units, which isn't the order
@@ -230,7 +230,7 @@ assert(string_view("Z") < string_view("a"));  // capitals come first in ASCII
 ### `compare`
 
 ```cpp
-int compare(self, basic_string_view rhs) noexcept safe;
+constexpr int compare(self, basic_string_view rhs) noexcept safe;
 ```
 
 Compares in the same order, in one call. The result is negative if this text comes
@@ -270,8 +270,8 @@ assert(v.substr(1, string_view::npos) == "bc");
 ### `find`
 
 ```cpp
-size_type find(self, basic_string_view needle, size_type pos = 0) noexcept safe;
-size_type find(self, value_type c, size_type pos = 0) noexcept safe;
+constexpr size_type find(self, basic_string_view needle, size_type pos = 0) noexcept safe;
+constexpr size_type find(self, value_type c, size_type pos = 0) noexcept safe;
 ```
 
 Returns where `needle`, or the code unit `c`, first occurs at or after `pos`.
@@ -289,7 +289,7 @@ assert(v.find("three") == string_view::npos);
 ### `rfind`
 
 ```cpp
-size_type rfind(self, basic_string_view needle) noexcept safe;
+constexpr size_type rfind(self, basic_string_view needle) noexcept safe;
 ```
 
 Returns where the last occurrence of `needle` starts.
@@ -304,7 +304,7 @@ assert(v.rfind("one") == 8);
 ### `contains`
 
 ```cpp
-bool contains(self, basic_string_view needle) noexcept safe;
+constexpr bool contains(self, basic_string_view needle) noexcept safe;
 ```
 
 Returns whether `needle` occurs in the text.
@@ -320,7 +320,7 @@ assert(!v.contains("three"));
 ### `starts_with`
 
 ```cpp
-bool starts_with(self, basic_string_view prefix) noexcept safe;
+constexpr bool starts_with(self, basic_string_view prefix) noexcept safe;
 ```
 
 Returns whether the text starts with `prefix`. `strip_prefix` also gives what comes
@@ -336,7 +336,7 @@ assert(v.starts_with("https://"));
 ### `ends_with`
 
 ```cpp
-bool ends_with(self, basic_string_view suffix) noexcept safe;
+constexpr bool ends_with(self, basic_string_view suffix) noexcept safe;
 ```
 
 Returns whether the text ends with `suffix`.
@@ -351,7 +351,7 @@ assert(v.ends_with(".txt"));
 ### `find_first_of`
 
 ```cpp
-size_type find_first_of(self, basic_string_view set, size_type pos = 0) noexcept safe;
+constexpr size_type find_first_of(self, basic_string_view set, size_type pos = 0) noexcept safe;
 ```
 
 Returns where the first code unit that is one of those in `set` is. Use only ASCII
@@ -369,7 +369,7 @@ assert(v.find_first_of("+-", 2) == 3);
 ### `find_last_of`
 
 ```cpp
-size_type find_last_of(self, basic_string_view set) noexcept safe;
+constexpr size_type find_last_of(self, basic_string_view set) noexcept safe;
 ```
 
 Returns where the last code unit that is one of those in `set` is.
@@ -384,7 +384,7 @@ assert(v.find_last_of("/\\") == 7);
 ### `find_first_not_of`
 
 ```cpp
-size_type find_first_not_of(self, basic_string_view set, size_type pos = 0) noexcept safe;
+constexpr size_type find_first_not_of(self, basic_string_view set, size_type pos = 0) noexcept safe;
 ```
 
 Returns where the first code unit that is none of those in `set` is.
@@ -399,7 +399,7 @@ assert(v.find_first_not_of("0") == 2);
 ### `find_last_not_of`
 
 ```cpp
-size_type find_last_not_of(self, basic_string_view set) noexcept safe;
+constexpr size_type find_last_not_of(self, basic_string_view set) noexcept safe;
 ```
 
 Returns where the last code unit that is none of those in `set` is.
@@ -419,7 +419,7 @@ for as long as the original text is there.
 ### `substr`
 
 ```cpp
-basic_string_view/a substr(self, size_type pos, size_type n = npos) safe;
+[[nodiscard]] constexpr basic_string_view/a substr(self, size_type pos, size_type n = npos) safe;
 ```
 
 Returns the `n` code units from `pos` on, or fewer if the text ends before that.
@@ -437,8 +437,8 @@ assert(v.substr(4, 100) == "two");  // stops at the end
 ### `checked_substr`
 
 ```cpp
-optional<basic_string_view/a> checked_substr(self, size_type pos,
-                                             size_type n = npos) noexcept safe;
+[[nodiscard]] constexpr optional<basic_string_view/a> checked_substr(self, size_type pos,
+                                                                     size_type n = npos) noexcept safe;
 ```
 
 Returns what `substr` returns, or `.none` where `substr` panics: if
@@ -460,7 +460,7 @@ assert(accented.checked_substr(2).or_panic() == "!");
 ### `trim`
 
 ```cpp
-basic_string_view/a trim(self) noexcept safe;
+[[nodiscard]] constexpr basic_string_view/a trim(self) noexcept safe;
 ```
 
 Returns the text without the white space at both ends. White space here is the ASCII
@@ -475,7 +475,7 @@ assert(string_view("  a b \n").trim() == "a b");
 ### `trim_start`
 
 ```cpp
-basic_string_view/a trim_start(self) noexcept safe;
+[[nodiscard]] constexpr basic_string_view/a trim_start(self) noexcept safe;
 ```
 
 Returns the text without the white space at the start.
@@ -489,7 +489,7 @@ assert(string_view("  a ").trim_start() == "a ");
 ### `trim_end`
 
 ```cpp
-basic_string_view/a trim_end(self) noexcept safe;
+[[nodiscard]] constexpr basic_string_view/a trim_end(self) noexcept safe;
 ```
 
 Returns the text without the white space at the end.
@@ -503,7 +503,7 @@ assert(string_view(" a  ").trim_end() == " a");
 ### `strip_prefix`
 
 ```cpp
-optional<basic_string_view/a> strip_prefix(self, basic_string_view prefix) noexcept safe;
+constexpr optional<basic_string_view/a> strip_prefix(self, basic_string_view prefix) noexcept safe;
 ```
 
 Returns the text after `prefix`, or `.none` if the text doesn't start with it.
@@ -519,7 +519,7 @@ assert(option.strip_prefix("++").is_none());
 ### `strip_suffix`
 
 ```cpp
-optional<basic_string_view/a> strip_suffix(self, basic_string_view suffix) noexcept safe;
+constexpr optional<basic_string_view/a> strip_suffix(self, basic_string_view suffix) noexcept safe;
 ```
 
 Returns the text before `suffix`, or `.none` if the text doesn't end with it.
@@ -535,7 +535,7 @@ assert(file.strip_suffix(".md").is_none());
 ### `split_once`
 
 ```cpp
-optional<pair<basic_string_view/a, basic_string_view/a>>
+constexpr optional<pair<basic_string_view/a, basic_string_view/a>>
 split_once(self, basic_string_view separator) safe;
 ```
 
@@ -556,7 +556,7 @@ assert(v.split_once(":").is_none());
 ### `rsplit_once`
 
 ```cpp
-optional<pair<basic_string_view/a, basic_string_view/a>>
+constexpr optional<pair<basic_string_view/a, basic_string_view/a>>
 rsplit_once(self, basic_string_view separator) safe;
 ```
 
@@ -574,7 +574,7 @@ assert(parts.first == "archive.tar" && parts.second == "gz");
 ### `remove_prefix`
 
 ```cpp
-void remove_prefix(self^, size_type n) safe;
+constexpr void remove_prefix(self^, size_type n) safe;
 ```
 
 Makes this view start `n` code units later. The text itself doesn't change.
@@ -591,7 +591,7 @@ assert(v == "two");
 ### `remove_suffix`
 
 ```cpp
-void remove_suffix(self^, size_type n) safe;
+constexpr void remove_suffix(self^, size_type n) safe;
 ```
 
 Makes this view end `n` code units earlier. The text itself doesn't change.
@@ -610,8 +610,8 @@ assert(v == "one");
 ### `replace_all`
 
 ```cpp
-basic_string<value_type> replace_all(self, basic_string_view from,
-                                     basic_string_view to) safe;
+[[nodiscard]] constexpr basic_string<value_type> replace_all(self, basic_string_view from,
+                                                             basic_string_view to) safe;
 ```
 
 Returns a new string in which each `from` is replaced by `to`. It goes through the
@@ -634,7 +634,7 @@ on iterators.
 ### `split`
 
 ```cpp
-basic_string_split<value_type>/a split(self, basic_string_view/a separator) safe;
+constexpr basic_string_split<value_type>/a split(self, basic_string_view/a separator) safe;
 ```
 
 Gives the pieces between the separators. Two separators side by side have an empty
@@ -654,7 +654,7 @@ assert(pieces[0] == "a" && pieces[1] == "" && pieces[2] == "b");
 ### `split_whitespace`
 
 ```cpp
-basic_string_words<value_type>/a split_whitespace(self) noexcept safe;
+constexpr basic_string_words<value_type>/a split_whitespace(self) noexcept safe;
 ```
 
 Gives the words: the pieces between runs of the white space that `trim` removes.
@@ -673,7 +673,7 @@ assert(words[0] == "one" && words[1] == "two");
 ### `lines`
 
 ```cpp
-basic_string_lines<value_type>/a lines(self) noexcept safe;
+constexpr basic_string_lines<value_type>/a lines(self) noexcept safe;
 ```
 
 Gives the lines, without the `\n` or `\r\n` that ends each. A line end at the very
@@ -693,7 +693,7 @@ assert(count == 2);
 ### `chars`
 
 ```cpp
-basic_string_chars<value_type>/a chars(self) noexcept safe;
+constexpr basic_string_chars<value_type>/a chars(self) noexcept safe;
 ```
 
 Gives the characters, each as a `char32_t`, however many code units they have.
@@ -771,8 +771,8 @@ assert(it.position() == 2);
 ### `basic_string_split`
 
 ```cpp
-basic_string_split(basic_string_view<CharT>/a text,
-                   basic_string_view<CharT>/a separator) noexcept safe;
+constexpr basic_string_split(basic_string_view<CharT>/a text,
+                             basic_string_view<CharT>/a separator) noexcept safe;
 ```
 
 The iterator of `split`. Prefer `split`: this constructor doesn't check the
@@ -788,7 +788,7 @@ assert((mut pieces.next()).or_panic() == "a");
 ### `basic_string_words`
 
 ```cpp
-explicit basic_string_words(basic_string_view<CharT>/a text) noexcept safe;
+constexpr explicit basic_string_words(basic_string_view<CharT>/a text) noexcept safe;
 ```
 
 The iterator of `split_whitespace`.
@@ -803,7 +803,7 @@ assert((mut words.next()).or_panic() == "one");
 ### `basic_string_lines`
 
 ```cpp
-explicit basic_string_lines(basic_string_view<CharT>/a text) noexcept safe;
+constexpr explicit basic_string_lines(basic_string_view<CharT>/a text) noexcept safe;
 ```
 
 The iterator of `lines`.
@@ -818,7 +818,7 @@ assert((mut lines.next()).or_panic() == "one");
 ### `basic_string_chars`
 
 ```cpp
-explicit basic_string_chars(basic_string_view<CharT>/a text) noexcept safe;
+constexpr explicit basic_string_chars(basic_string_view<CharT>/a text) noexcept safe;
 ```
 
 The iterator of `chars`.

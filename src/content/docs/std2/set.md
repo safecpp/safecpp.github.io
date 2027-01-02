@@ -14,10 +14,9 @@ Use `set` when the order of the keys matters: to go through them in order, or
 to find the keys between two others. If it doesn't, `unordered_set` is faster.
 It is Rust's `BTreeSet<K>` and `std::set<K>`.
 
-`flat_set` keeps its keys sorted in one block of memory. Searching it is a
-little faster and all the keys can be had as a slice, but adding or removing a
-key moves every later one. Use it for a set that is filled once and then
-searched. It is `std::flat_set<K>`.
+`flat_set` keeps its keys sorted in one block of memory. All the keys can be
+had as a slice, but adding or removing a key moves every later one. Use it for
+a set that is filled once and then searched. It is `std::flat_set<K>`.
 
 The two have the same functions, except those whose heading below names one of
 them. Differences from `std::set` that matter in safe code:
@@ -38,7 +37,7 @@ a set holds.
 ### `set`
 
 ```cpp
-set() safe;
+constexpr set() safe;
 explicit set(Less order) safe;
 set(initializer_list<K> ilist) safe;
 set(const set^ rhs) safe;
@@ -94,7 +93,7 @@ assert(format("{}", s) == "{21, 19}");
 ### `flat_set`
 
 ```cpp
-flat_set() safe;
+constexpr flat_set() safe;
 explicit flat_set(Less order) safe;
 flat_set(initializer_list<K> ilist) safe;
 flat_set(const flat_set^ rhs) safe;
@@ -142,7 +141,7 @@ assert(s.size() == 1);
 ### `empty`
 
 ```cpp
-bool empty(const self^) noexcept safe;
+[[nodiscard]] bool empty(const self^) noexcept safe;
 ```
 
 Returns whether there are no keys.
@@ -364,7 +363,7 @@ assert(names.size() == 1);
 ### `try_insert`
 
 ```cpp
-expected<bool, K> try_insert(self^, K key) safe;
+[[nodiscard]] expected<bool, K> try_insert(self^, K key) safe;
 ```
 
 Adds the key as `insert` does, with what `insert` returns in `.ok`. If memory
@@ -524,7 +523,7 @@ assert(a != b);
 ```cpp
 template<ordered K, class Less> impl set<K, Less> : ordered;
 
-ordering cmp(const self^, const set^ rhs) safe;
+constexpr ordering cmp(const self^, const set^ rhs) safe;
 ```
 
 Compares two sets key by key, from the smallest: the first pair of keys that

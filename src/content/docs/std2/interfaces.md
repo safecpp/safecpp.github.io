@@ -37,7 +37,7 @@ Implement for a type of your own only what you need:
 A type with `==` and `<` needs no `equal` and `ordered` for the containers and
 algorithms: they use the operators if there is no impl.
 
-Most types of std2 implement the interfaces that make sense for them:
+What the types of std2 implement:
 
 | Type | `cloneable` | `equal` | `ordered` | `hashable` | `display` | `default_value` |
 |---|---|---|---|---|---|---|
@@ -444,7 +444,7 @@ match (try_format("size: {}", s)) {
 ### `try_display_string`
 
 ```cpp
-template<display T> optional<string> try_display_string(const T^ x) safe;
+template<display T> [[nodiscard]] optional<string> try_display_string(const T^ x) safe;
 ```
 
 Returns the text of `x`, made with its `try_fmt`, or `.none` if that reports
@@ -556,7 +556,7 @@ These call the interfaces without naming them. They take built-in types too.
 ### `clone`
 
 ```cpp
-template<cloneable T> T clone(const T^ x) safe;
+template<cloneable T> constexpr T clone(const T^ x) safe;
 ```
 
 Returns a copy of `x`, made with its `cloneable` impl.
@@ -573,7 +573,7 @@ assert(v.size() == 2 && copy.size() == 3);
 ### `compare`
 
 ```cpp
-template<ordered T> ordering compare(const T^ a, const T^ b) safe;
+template<ordered T> constexpr ordering compare(const T^ a, const T^ b) safe;
 ```
 
 Returns how `a` compares with `b`, by the type's `ordered` impl.

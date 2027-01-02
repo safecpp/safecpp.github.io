@@ -30,7 +30,7 @@ given to them must be callable from safe code, so a lambda is marked `safe`.
 
 ```cpp
 template<iterator I, class T, class F>
-T fold_left(I it, T init, F f) safe;
+constexpr T fold_left(I it, T init, F f) safe;
 ```
 
 Combines all items into one value. It starts with `init`, replaces it by
@@ -50,7 +50,7 @@ assert(number == 123);
 
 ```cpp
 template<iterator I>
-std::size_t count(I it) safe;
+constexpr std::size_t count(I it) safe;
 ```
 
 Returns how many items there are. It has to step through all of them.
@@ -104,9 +104,9 @@ assert(product(views::iota(1, 6)) == 120);
 
 ```cpp
 template<iterator I>
-optional<number> checked_sum(I it) safe;
+[[nodiscard]] constexpr optional<number> checked_sum(I it) safe;
 template<iterator I>
-optional<number> checked_product(I it) safe;
+[[nodiscard]] constexpr optional<number> checked_product(I it) safe;
 ```
 
 Add up or multiply the items as `sum` and `product` do, and return `.none` where
@@ -130,7 +130,7 @@ assert(checked_product(large.iter()).is_none());
 
 ```cpp
 template<iterator I, class P>
-bool any_of(I it, P pred) safe;
+constexpr bool any_of(I it, P pred) safe;
 ```
 
 Returns whether `pred` is true for at least one item. It stops at the first such
@@ -148,7 +148,7 @@ assert(!any_of(views::empty<int>(), [](int) safe { return true; }));
 
 ```cpp
 template<iterator I, class P>
-bool all_of(I it, P pred) safe;
+constexpr bool all_of(I it, P pred) safe;
 ```
 
 Returns whether `pred` is true for every item. It stops at the first one for
@@ -166,7 +166,7 @@ assert(all_of(views::empty<int>(), [](int) safe { return false; }));
 
 ```cpp
 template<iterator I, class P>
-bool none_of(I it, P pred) safe;
+constexpr bool none_of(I it, P pred) safe;
 ```
 
 Returns whether `pred` is false for every item. It stops at the first one for
@@ -185,7 +185,7 @@ assert(none_of(v.iter(), [](const int^ x) safe { return *x > 5; }));
 
 ```cpp
 template<iterator I, class P>
-optional<item_type> find_if(I it, P pred) safe;
+constexpr optional<item_type> find_if(I it, P pred) safe;
 ```
 
 Returns the first item for which `pred` is true, or `.none`.
@@ -209,7 +209,7 @@ assert((v == vector<int>{3, 0, 5}));
 
 ```cpp
 template<iterator I, class P>
-optional<std::size_t> position(I it, P pred) safe;
+constexpr optional<std::size_t> position(I it, P pred) safe;
 ```
 
 Returns the position, counted from zero, of the first item for which `pred` is
@@ -227,7 +227,7 @@ assert(at == optional<std::size_t>(.some(2)));
 
 ```cpp
 template<iterator I>
-optional<item_type> min(I it) safe;
+constexpr optional<item_type> min(I it) safe;
 ```
 
 Returns the least item, or `.none` if there are no items. Of several equal ones,
@@ -247,7 +247,7 @@ assert(min(views::empty<int>()).is_none());
 
 ```cpp
 template<iterator I>
-optional<item_type> max(I it) safe;
+constexpr optional<item_type> max(I it) safe;
 ```
 
 Returns the greatest item, or `.none` if there are no items. Of several equal
@@ -264,7 +264,7 @@ assert(*max(names.iter()).or_panic() == "Grace");
 
 ```cpp
 template<iterator I, class K>
-optional<item_type> min_by_key(I it, K key) safe;
+constexpr optional<item_type> min_by_key(I it, K key) safe;
 ```
 
 Returns the item for which `key` returns the least value, or `.none` if there are
@@ -284,7 +284,7 @@ assert(*shortest == "Ada");  // the first of the two
 
 ```cpp
 template<iterator I, class K>
-optional<item_type> max_by_key(I it, K key) safe;
+constexpr optional<item_type> max_by_key(I it, K key) safe;
 ```
 
 Returns the item for which `key` returns the greatest value, or `.none` if there
@@ -306,7 +306,7 @@ assert(*longest == "Ellen");  // the last of the two
 
 ```cpp
 template<iterator I>
-vector<item_type> to_vector(I it) safe;
+constexpr vector<item_type> to_vector(I it) safe;
 ```
 
 Returns a vector of all items, in order. If the items are borrows, the vector
@@ -323,9 +323,9 @@ assert(words.size() == 3 && words[2] == "c");
 
 ```cpp
 template<class C, iterator I>
-C to(I it) safe;
+constexpr C to(I it) safe;
 template<template<class...> class C, iterator I>
-C<item_type> to(I it) safe;
+constexpr C<item_type> to(I it) safe;
 ```
 
 Puts all items into a new container. What the items must be depends on the

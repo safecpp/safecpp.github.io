@@ -95,7 +95,7 @@ assert(*b == 0);
 ### `try_new`
 
 ```cpp
-static expected<box, T> try_new(T t) noexcept safe;
+[[nodiscard]] static expected<box, T> try_new(T t) noexcept safe;
 ```
 
 Makes a box that holds `t`. If memory runs out, `.err` gives `t` back; the
@@ -113,7 +113,7 @@ match (box<string>::try_new(string("text"))) {
 ### `try_clone`
 
 ```cpp
-optional<box> try_clone(const self^) safe;
+[[nodiscard]] optional<box> try_clone(const self^) safe;
 ```
 
 Makes a new box that holds a copy of the value, as `cpy b` does, or returns

@@ -32,7 +32,7 @@ undefined behaviour. Here `pop` returns an `optional` with the element, or
 ### `stack`
 
 ```cpp
-stack() safe;
+constexpr stack() safe;
 stack(const stack^ rhs) safe;
 ```
 
@@ -69,7 +69,7 @@ assert(s.size() == 2);
 ### `stack::empty`
 
 ```cpp
-bool empty(const self^) noexcept safe;
+[[nodiscard]] bool empty(const self^) noexcept safe;
 ```
 
 Returns whether there are no elements.
@@ -187,7 +187,7 @@ assert(s.empty());
 ### `queue`
 
 ```cpp
-queue() safe;
+constexpr queue() safe;
 queue(const queue^ rhs) safe;
 ```
 
@@ -224,7 +224,7 @@ assert(q.size() == 2);
 ### `queue::empty`
 
 ```cpp
-bool empty(const self^) noexcept safe;
+[[nodiscard]] bool empty(const self^) noexcept safe;
 ```
 
 Returns whether there are no elements.
@@ -358,7 +358,7 @@ assert(q.empty());
 ### `priority_queue`
 
 ```cpp
-priority_queue() safe;
+constexpr priority_queue() safe;
 explicit priority_queue(Less less) safe;
 ```
 
@@ -425,7 +425,7 @@ assert(q.size() == 2);
 ### `priority_queue::empty`
 
 ```cpp
-bool empty(const self^) noexcept safe;
+[[nodiscard]] bool empty(const self^) noexcept safe;
 ```
 
 Returns whether there are no elements.

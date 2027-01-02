@@ -66,7 +66,7 @@ assert(units[0] == 'a');
 ```cpp
 template<class T> class initializer_list/(a);
 
-initializer_list() noexcept safe;
+constexpr initializer_list() noexcept safe;
 ```
 
 What a braced list becomes when a parameter has this type. A constructor that
@@ -109,7 +109,7 @@ assert(none.size() == 0);
 ### `next`
 
 ```cpp
-optional<T> next(self^) noexcept safe;
+constexpr optional<T> next(self^) noexcept safe;
 ```
 
 Takes the next element out of the list and returns it, or returns `.none` when
@@ -132,7 +132,7 @@ assert(first_of({}) == -1);
 ### `size`
 
 ```cpp
-std::size_t size(const self^) noexcept safe;
+constexpr std::size_t size(const self^) noexcept safe;
 ```
 
 Returns how many elements are left in the list. A container can use it to
@@ -154,8 +154,8 @@ assert(left_after_one({4, 5, 6}) == 2);
 ### `slice`
 
 ```cpp
-[T; dyn]^ slice(self^) noexcept safe;
-const [T; dyn]^ slice(const self^) noexcept safe;
+constexpr [T; dyn]^ slice(self^) noexcept safe;
+constexpr const [T; dyn]^ slice(const self^) noexcept safe;
 ```
 
 Borrows the elements that are left as a slice, to read or, with `mut`, to change.
@@ -177,8 +177,8 @@ assert(largest({4, 9, 6}) == 9);
 ### `data`
 
 ```cpp
-T* data(self^) noexcept safe;
-const T* data(const self^) noexcept safe;
+constexpr T* data(self^) noexcept safe;
+constexpr const T* data(const self^) noexcept safe;
 ```
 
 Returns a pointer to the first element that is left. Using the pointer is unsafe.
